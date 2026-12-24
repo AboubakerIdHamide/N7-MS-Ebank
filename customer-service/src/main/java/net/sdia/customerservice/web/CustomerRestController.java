@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -21,16 +23,19 @@ public class CustomerRestController {
         this.customerService = customerService;
     }
 
+    @PreAuthorize("hasAuthority('ADVISER')")
     @GetMapping
     public List<Customer> getAllCustomers() {
         return customerService.getAllCustomers();
     }
 
+    @PreAuthorize("hasAuthority('ADVISER') or #id.toString() == authentication.token.getClaimAsString('customer_id')")
     @GetMapping("/{id}")
     public Optional<Customer> getCustomer(@PathVariable Long id) {
         return customerService.getCustomer(id);
     }
 
+    @PreAuthorize("hasAuthority('ADVISER')")
     @PostMapping
     public Customer saveCustomer(@RequestBody Customer customer) {
         return customerService.saveCustomer(customer);
