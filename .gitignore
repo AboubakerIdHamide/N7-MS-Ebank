@@ -37,3 +37,6 @@ node_modules/
 .angular/
 angular-front/coverage/
 angular-front/dist/
+
+# Local provider credentials
+.env.local

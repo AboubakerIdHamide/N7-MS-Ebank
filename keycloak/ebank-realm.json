@@ -1,0 +1,187 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT"
+      },
+      {
+        "name": "ADVISER"
+      },
+      {
+        "name": "MCP_SERVICE"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-angular",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": [
+        "customer-identity"
+      ]
+    },
+    {
+      "clientId": "ebank-test",
+      "publicClient": true,
+      "enabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "customer-identity"
+      ]
+    },
+    {
+      "clientId": "ebankbot-service",
+      "publicClient": false,
+      "enabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "secret": "local-demo-bot-secret",
+      "defaultClientScopes": [
+        "customer-identity"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "client1",
+      "lastName": "Demo",
+      "email": "client1@example.test",
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "customer_id": [
+          "1"
+        ]
+      }
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "client2",
+      "lastName": "Demo",
+      "email": "client2@example.test",
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo123!",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "customer_id": [
+          "2"
+        ]
+      }
+    },
+    {
+      "username": "adviser",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "adviser",
+      "lastName": "Demo",
+      "email": "adviser@example.test",
+      "realmRoles": [
+        "ADVISER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-ebankbot-service",
+      "enabled": true,
+      "serviceAccountClientId": "ebankbot-service",
+      "realmRoles": [
+        "MCP_SERVICE"
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "customer-identity",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "customer-id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "customer_id",
+            "claim.name": "customer_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": [
+    "customer-identity"
+  ]
+}
