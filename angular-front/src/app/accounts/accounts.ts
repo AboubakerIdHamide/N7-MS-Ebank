@@ -15,7 +15,7 @@ export class Accounts {
   private readonly http = inject(HttpClient);
 
   readonly accounts$: Observable<AccountListState> = this.http
-    .get<Account[]>('http://localhost:9999/EBANK-SERVICE/accounts')
+    .get<Account[]>('http://localhost:9999/ebank-service/accounts')
     .pipe(
       map(accounts => ({ accounts, status: RequestStatus.SUCCESS })),
       catchError(error => of({

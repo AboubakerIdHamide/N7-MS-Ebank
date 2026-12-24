@@ -52,6 +52,30 @@ Verified on 2026-12-24: backend packaging and the five HTTP checks above passed.
 There are currently no automated test sources; packaging alone is not a runtime
 test. Angular, AI/MCP conversations and Telegram are separate upcoming checks.
 
+## Milestone 2: Angular account list
+
+With the four core services running, open another terminal in `angular-front`:
+
+```bash
+npm ci
+npm run build
+npm start
+```
+
+After dependencies are installed, subsequent starts only need `npm start`.
+Open `http://localhost:4200/accounts`: the table should show six seeded accounts.
+The request uses `/ebank-service/accounts`, matching Gateway's lowercase discovery
+routes. Gateway allows the Angular origin `http://localhost:4200` through its
+reactive CORS filter. `@angular/forms` supplies the existing chat form's
+`FormsModule` and `ngModel`; chat responses are tested in the next milestone.
+
+If you switch networks while the services are running, restart all four backend
+services so Eureka does not retain their old network addresses. For a local-only
+demo, the packaged JARs can be started with `--eureka.instance.hostname=localhost`.
+
+Verified on 2026-12-24: Angular builds, Gateway returns HTTP 200 with the Angular
+CORS origin, and the browser renders all six seeded account rows.
+
 ## Review endpoints
 
 - Eureka dashboard: `http://localhost:8761`
