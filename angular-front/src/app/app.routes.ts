@@ -2,9 +2,13 @@ import { Routes } from '@angular/router';
 import { Accounts } from './accounts/accounts';
 import { BotUi } from './bot-ui/bot-ui';
 
+import { authGuard } from './security/auth.guard';
+import { Forbidden } from './security/forbidden';
+
 export const routes: Routes = [
   { path: '', redirectTo: 'accounts', pathMatch: 'full' },
-  { path: 'accounts', component: Accounts },
-  { path: 'bot', component: BotUi },
+  { path: 'accounts', component: Accounts, canActivate: [authGuard], data: { roles: ['CLIENT', 'ADVISER'] } },
+  { path: 'bot', component: BotUi, canActivate: [authGuard], data: { roles: ['ADVISER'] } },
+  { path: 'forbidden', component: Forbidden },
   { path: '**', redirectTo: 'accounts' }
 ];

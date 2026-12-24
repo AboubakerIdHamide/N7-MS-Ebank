@@ -18,8 +18,8 @@ export class BotUi {
 
   askAgent(): void {
     this.responses = this.http.get(
-      'http://localhost:9999/EBANK-BOT/chat?query=' + this.query,
-      { responseType: 'text' }
+      'http://localhost:9999/ebankbot/chat',
+      { responseType: 'text', params: { query: this.query } }
     );
   }
 }

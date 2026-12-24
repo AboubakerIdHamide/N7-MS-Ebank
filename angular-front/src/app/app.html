@@ -2,8 +2,12 @@
   <a class="navbar-brand" routerLink="/accounts">Bank</a>
   <div class="navbar-nav">
     <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Accounts</a>
-    <a class="nav-link" routerLink="/bot" routerLinkActive="active">Bot</a>
+    @if (auth.hasRole('ADVISER')) {
+      <a class="nav-link" routerLink="/bot" routerLinkActive="active">Bot</a>
+    }
   </div>
+  <span class="ms-auto me-3">{{ auth.keycloak.tokenParsed?.['preferred_username'] }}</span>
+  <button class="btn btn-outline-secondary" (click)="auth.logout()">Logout</button>
 </nav>
 <main class="container-fluid py-3">
   <router-outlet />
