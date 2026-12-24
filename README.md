@@ -16,6 +16,42 @@ Start these from the project root in this order, each in a separate terminal:
 
 The chatbot module runs on port `8058`. Set `OPENAI_API_KEY`, `DISCORD_TOKEN`, and `TELEGRAM_BOT_TOKEN` before starting it; the bot integrations need credentials from their respective platforms.
 
+## Milestone 1: core backend smoke test
+
+Requires Java 21. Build all backend modules from this folder:
+
+```bash
+./mvnw -B package
+```
+
+For this first check, start only the first four services above. Leave `ebankbot`
+stopped: testing customer/account APIs does not require AI or bot credentials.
+Wait until each service reports that it has started, then check:
+
+```bash
+curl -fsS http://localhost:8761/actuator/health
+curl -fsS http://localhost:8056/customers
+curl -fsS http://localhost:8057/accounts
+curl -fsS http://localhost:9999/customer-service/customers
+curl -fsS http://localhost:9999/ebank-service/accounts
+```
+
+Expected on a fresh start: Eureka health is `UP`, there are three customers and
+six accounts, and account responses include a `customer` with the matching ID,
+name and email. The Gateway lists should match the direct service lists.
+Check the Eureka dashboard for `CUSTOMER-SERVICE`, `EBANK-SERVICE` and
+`GATEWAY-SERVICE` with status `UP`. Discovery can take a little time to propagate
+after startup; retry the Gateway checks once the services are registered.
+
+The account service resolves `customer-service` through Eureka and calls it using
+Feign. Gateway removes the lowercase service-name prefix before forwarding the
+request. H2 is in memory: restarting the business services resets their data and
+generates new account IDs and balances. Stop each process with Ctrl+C.
+
+Verified on 2026-12-24: backend packaging and the five HTTP checks above passed.
+There are currently no automated test sources; packaging alone is not a runtime
+test. Angular, AI/MCP conversations and Telegram are separate upcoming checks.
+
 ## Review endpoints
 
 - Eureka dashboard: `http://localhost:8761`
