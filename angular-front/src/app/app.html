@@ -4,6 +4,7 @@
     <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Accounts</a>
     @if (auth.hasRole('CLIENT')) {
       <a class="nav-link" routerLink="/credits" routerLinkActive="active">Credit requests</a>
+      <a class="nav-link" routerLink="/notifications" routerLinkActive="active">Notifications</a>
     }
     @if (auth.hasRole('ADVISER')) {
       <a class="nav-link" routerLink="/adviser/credit-requests" routerLinkActive="active">Credit review</a>

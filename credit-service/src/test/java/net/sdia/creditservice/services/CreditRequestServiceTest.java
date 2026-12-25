@@ -2,6 +2,8 @@ package net.sdia.creditservice.services;
 
 import net.sdia.creditservice.entities.CreditRequest;
 import net.sdia.creditservice.entities.CreditRequestStatus;
+import net.sdia.creditservice.events.CreditEvent;
+import net.sdia.creditservice.events.CreditRequestEventPublisher;
 import net.sdia.creditservice.repositories.CreditRequestRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,11 +19,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CreditRequestServiceTest {
     @Mock CreditRequestRepository repository;
+    @Mock CreditRequestEventPublisher eventPublisher;
     @InjectMocks CreditRequestService service;
 
     @Test
@@ -36,6 +39,7 @@ class CreditRequestServiceTest {
         assertEquals(48, request.getDurationMonths());
         assertEquals(CreditRequestStatus.PENDING, request.getStatus());
         assertNotNull(request.getSubmittedAt());
+        verify(eventPublisher).publish(request, CreditEvent.Type.REQUEST_SUBMITTED);
     }
 
     @Test
@@ -57,6 +61,7 @@ class CreditRequestServiceTest {
         assertEquals(CreditRequestStatus.REJECTED, decided.getStatus());
         assertEquals("Insufficient income", decided.getDecisionReason());
         assertNotNull(decided.getDecidedAt());
+        verify(eventPublisher).publish(decided, CreditEvent.Type.REQUEST_DECIDED);
         assertThrows(IllegalArgumentException.class, () -> service.decide(4L, CreditRequestStatus.ACCEPTED, " "));
     }
 

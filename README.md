@@ -10,7 +10,7 @@ Run backend commands from this folder. Stop running JARs before rebuilding them.
 
 ```bash
 ./mvnw -B package
-docker compose up -d keycloak
+docker compose up -d keycloak kafka
 ```
 
 Compose reuses the Keycloak `26.8.1` image and refuses automatic pulls. If the
@@ -26,6 +26,7 @@ java -jar customer-service/target/customer-service-0.0.1-SNAPSHOT.jar
 java -jar ebank-service/target/ebank-service-0.0.1-SNAPSHOT.jar
 java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
 java -jar credit-service/target/credit-service-0.0.1-SNAPSHOT.jar
+java -jar notification-service/target/notification-service-0.0.1-SNAPSHOT.jar
 ```
 
 Wait for startup and Eureka registration before opening Angular:
@@ -120,6 +121,15 @@ only) to get real signed tokens. It verifies:
 - Credit API verifies client ownership, adviser decisions and dashboard filters.
 - Credit MCP rejects anonymous callers; the service account links Telegram and
   submits a confirmed credit request for the linked client.
+- Credit requests publish keyed Kafka events; notification-service stores only
+  decision events and returns each client's own notifications.
+- Replayed decision events are ignored by event ID (unit checked in
+  `NotificationServiceTest`).
+
+`verify_credit_requests.py` runs the whole credit path without browser steps:
+it links a Telegram identity through MCP, submits requests through MCP and REST,
+has the adviser decide them, then polls the notification API through Gateway.
+It also checks notification ownership and adviser access denial.
 
 To check manually: log in as client1, confirm two rows and no Bot link, try `/bot`,
 log out, then log in as adviser and confirm six rows and the Bot link. Creating
@@ -136,18 +146,22 @@ H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
 | Gateway customers | http://localhost:9999/customer-service/customers |
 | Credit requests | http://localhost:9999/credit-service/credit-requests |
 | Angular credit requests | http://localhost:4200/credits |
+| Client notifications | http://localhost:4200/notifications |
 | Adviser credit review | http://localhost:4200/adviser/credit-requests |
 | Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
 | Customer MCP | http://localhost:8056/mcp |
 | Account MCP | http://localhost:8057/mcp |
+| Notification API | http://localhost:9999/notification-service/notifications |
 
 REST routes require a user bearer token; MCP routes require the service role.
 Keep using `localhost:4200`, the origin configured in Keycloak and Gateway CORS.
 Only health/info actuator endpoints are exposed. Core services register with
 `localhost` so Wi-Fi/mobile address changes do not affect local discovery.
 
-## Remaining assignment stages
+## Final submission check
 
-Step 2 adds the credit microservice, client/adviser workflows and dashboard.
-Step 3 adds authenticated Telegram linking/confirmation, Kafka events,
-notifications, the Telegram status extension and the final demonstration.
+Before submitting the GitHub repository, run `./mvnw -B package`,
+`python3 scripts/verify_security.py`, `python3 scripts/verify_credit_requests.py`,
+and `cd angular-front && npm run build`. Keep `.env.local` out of Git; Telegram
+requires the bot token and its link/confirmation flow, while the Kafka and REST
+checks run locally without a Telegram bot token.

@@ -3,6 +3,8 @@ package net.sdia.creditservice.services;
 import net.sdia.creditservice.entities.CreditRequest;
 import net.sdia.creditservice.entities.CreditRequestStatus;
 import net.sdia.creditservice.entities.CreditRequestChannel;
+import net.sdia.creditservice.events.CreditEvent;
+import net.sdia.creditservice.events.CreditRequestEventPublisher;
 import net.sdia.creditservice.repositories.CreditRequestRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +20,11 @@ import java.util.UUID;
 @Service
 public class CreditRequestService {
     private final CreditRequestRepository repository;
+    private final CreditRequestEventPublisher eventPublisher;
 
-    public CreditRequestService(CreditRequestRepository repository) {
+    public CreditRequestService(CreditRequestRepository repository, CreditRequestEventPublisher eventPublisher) {
         this.repository = repository;
+        this.eventPublisher = eventPublisher;
     }
 
     public CreditRequest createRequest(Long customerId, BigDecimal amount, Integer durationMonths) {
@@ -40,7 +44,9 @@ public class CreditRequestService {
         request.setChannel(channel);
         request.setStatus(CreditRequestStatus.PENDING);
         request.setSubmittedAt(Instant.now());
-        return repository.save(request);
+        CreditRequest saved = repository.save(request);
+        eventPublisher.publish(saved, CreditEvent.Type.REQUEST_SUBMITTED);
+        return saved;
     }
 
     public List<CreditRequest> getRequestsForCustomer(Long customerId) {
@@ -80,6 +86,8 @@ public class CreditRequestService {
         request.setStatus(status);
         request.setDecisionReason(reason.trim());
         request.setDecidedAt(Instant.now());
-        return repository.save(request);
+        CreditRequest saved = repository.save(request);
+        eventPublisher.publish(saved, CreditEvent.Type.REQUEST_DECIDED);
+        return saved;
     }
 }

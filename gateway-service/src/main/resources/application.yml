@@ -15,6 +15,12 @@ spring:
                 - Path=/credit-service/**
               filters:
                 - StripPrefix=1
+            - id: notification-service-route
+              uri: lb://notification-service
+              predicates:
+                - Path=/notification-service/**
+              filters:
+                - StripPrefix=1
           discovery:
             locator:
               enabled: true
