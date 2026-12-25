@@ -1,2 +1,42 @@
-.dashboard-page { max-width: 1200px; margin: 0 auto; }
-.metric-card { min-height: 120px; }
+.dashboard-page { max-width: 1320px; margin: 0 auto; }
+.review-live { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; color: #64866a; background: #edf5e9; border-radius: 7px; font-size: 9px; font-weight: 750; letter-spacing: .09em; }
+.review-live i { width: 6px; height: 6px; border-radius: 50%; background: #63b671; box-shadow: 0 0 0 3px #dcefdc; }
+.dashboard-error { margin: -6px 0 15px; }
+.period-filter { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 20px; margin-bottom: 16px; }
+.period-copy { display: flex; align-items: center; gap: 11px; min-width: 225px; }
+.filter-icon { width: 36px; height: 36px; display: grid; place-items: center; color: #638367; background: #edf4e9; border-radius: 10px; }
+.period-controls { display: flex; align-items: flex-end; gap: 9px; }
+.period-controls label { min-width: 139px; }
+.period-controls .field-label { margin: 0 0 4px 2px; font-size: 8px; }
+.period-controls .field-input { min-height: 37px; font-size: 10px; }
+.period-actions { display: flex; gap: 6px; }
+.period-actions .button { min-height: 37px; padding-inline: 11px; font-size: 10px; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 17px; }
+.metric-card { min-width: 0; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; padding: 17px; border: 1px solid #e7ece7; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(30,59,47,.03); }
+.metric-symbol { grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; font-size: 14px; }
+.metric-pending .metric-symbol { color: #98772d; background: #fbf4e2; }
+.metric-accepted .metric-symbol { color: #45815a; background: #eaf5eb; }
+.metric-rejected .metric-symbol { color: #a95651; background: #fbefed; }
+.metric-time .metric-symbol { color: #4b7983; background: #eaf4f5; }
+.metric-label { overflow: hidden; color: #77867c; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.metric-card > strong { grid-column: 2; margin-top: 3px; color: #213a30; font-size: 26px; font-weight: 750; line-height: 1; }
+.metric-card > strong small { margin-left: 3px; color: #92a099; font-size: 12px; font-weight: 600; }
+.metric-card > small { grid-column: 2; margin-top: 6px; color: #a0aaa3; font-size: 9px; }
+.adviser-queue { margin-top: 17px; }
+.queue-count { display: inline-flex; align-items: center; gap: 6px; color: #7c8c80; font-size: 10px; }
+.queue-count i { color: #61806a; }
+.adviser-table th { padding-top: 12px; padding-bottom: 12px; }
+.adviser-table td { padding-top: 16px; padding-bottom: 16px; }
+.request-status-line { display: block; margin-top: 6px; }
+.client-avatar { width: 24px; height: 24px; display: inline-grid; place-items: center; margin-right: 6px; color: #56785e; background: #edf4e9; border-radius: 8px; font-size: 9px; font-weight: 700; }
+.amount-cell { display: block; color: #334a3c; font-size: 11px; }
+.term-cell { display: block; margin-top: 3px; color: #96a098; font-size: 9px; }
+.decision-cell { min-width: 225px; white-space: normal; }
+.reason-input { min-height: 34px; font-size: 10px; }
+.decision-actions { display: flex; gap: 5px; margin-top: 6px; }
+.decision-reason { color: #728175; font-size: 10px; line-height: 1.45; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.dashboard-loading { display: flex; align-items: center; gap: 9px; padding: 16px; color: #7f8e83; font-size: 11px; }
+.dashboard-loading span { width: 14px; height: 14px; border: 2px solid #dce9da; border-top-color: #568c61; border-radius: 50%; animation: spin .8s linear infinite; }
+@media (max-width: 1050px) { .period-filter { align-items: flex-start; flex-direction: column; } .period-controls { width: 100%; flex-wrap: wrap; } .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .metric-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .metric-card { padding: 12px; } .period-controls label { flex: 1 1 130px; } .period-actions { width: 100%; } .period-actions .button { flex: 1; } }

@@ -1,15 +1,10 @@
-<div class="p-3">
-  <form class="mb-3" (ngSubmit)="askAgent()">
-    <div class="input-group">
-      <input class="form-control" name="query" [(ngModel)]="query" placeholder="Ask the bank assistant">
-      <button class="btn btn-primary" type="submit" aria-label="Search">
-        <i class="bi bi-search"></i>
-      </button>
-    </div>
-  </form>
-  @if (responses; as answer) {
-    <div class="border rounded p-4">
-      <markdown [data]="answer | async"></markdown>
-    </div>
-  }
-</div>
+<section class="assistant-page">
+  <header class="page-heading"><div><span class="eyebrow">ADVISER TOOLS</span><h1>Bank assistant</h1><p>Ask questions about the bank’s demo customers and accounts.</p></div></header>
+  <div class="assistant-layout">
+    <section class="assistant-intro"><span class="assistant-spark"><i class="bi bi-stars"></i></span><span class="eyebrow">EBANK AI</span><h2>Your banking<br>co-pilot.</h2><p>Explore demo account data with natural language. Replies use the secured E‑Bank MCP services.</p><div class="assistant-example"><i class="bi bi-chat-left-text"></i><span>“Show me the customer accounts.”</span></div></section>
+    <section class="assistant-chat surface"><div class="assistant-chat-head"><span class="assistant-avatar"><i class="bi bi-stars"></i></span><span><strong>E‑Bank assistant</strong><small>Ready to help with demo data</small></span><i class="bi bi-three-dots"></i></div>
+      <div class="assistant-chat-body">@if (responses; as answer) { <div class="assistant-answer"><span class="assistant-avatar assistant-avatar-small"><i class="bi bi-stars"></i></span><div><span class="assistant-name">E‑Bank assistant</span><markdown [data]="answer | async"></markdown></div></div> } @else { <div class="assistant-empty"><span class="empty-icon"><i class="bi bi-chat-square-dots"></i></span><strong>Start with a question</strong><p>Try asking about customers, accounts, or balances.</p></div> }</div>
+      <form class="assistant-composer" (ngSubmit)="askAgent()"><input name="query" [(ngModel)]="query" placeholder="Ask about bank demo data…" aria-label="Question for the bank assistant"><button class="button button-icon" type="submit" aria-label="Send question" [disabled]="!query.trim()"><i class="bi bi-arrow-up"></i></button></form><p class="assistant-disclaimer">Assistant can make mistakes. Verify important account details.</p>
+    </section>
+  </div>
+</section>

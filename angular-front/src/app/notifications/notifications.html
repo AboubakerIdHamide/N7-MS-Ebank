@@ -1,25 +1,13 @@
 <section class="notifications-page">
-  <header class="mb-4">
-    <h1 class="h3 mb-1">Notifications</h1>
-    <p class="text-secondary mb-0">Updates about your credit request decisions.</p>
-  </header>
-  @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-  } @else if (loading) {
-    <p class="text-secondary">Loading notifications…</p>
-  } @else if (notifications.length === 0) {
-    <div class="card"><div class="card-body text-secondary">No credit decision notifications.</div></div>
-  } @else {
-    <div class="list-group">
-      @for (notification of notifications; track notification.id) {
-        <article class="list-group-item py-3">
-          <div class="d-flex justify-content-between gap-3">
-            <strong>Credit request {{ notification.reference }}: {{ notification.status }}</strong>
-            <time class="text-secondary small">{{ notification.createdAt | date:'medium' }}</time>
-          </div>
-          <p class="mb-0 mt-2">{{ notification.decisionReason }}</p>
-        </article>
-      }
-    </div>
-  }
+  <header class="page-heading"><div><span class="eyebrow">UPDATES</span><h1>Your notifications</h1><p>Every adviser decision, collected in one place.</p></div><span class="notification-total"><i class="bi bi-bell"></i> {{ notifications.length }} updates</span></header>
+  @if (errorMessage) { <div class="notice notice-error"><i class="bi bi-exclamation-circle"></i><span>{{ errorMessage }}</span></div> }
+  @else if (loading) { <div class="surface notifications-loading"><span></span> Loading your updates…</div> }
+  @else if (notifications.length === 0) { <div class="surface empty-state"><span class="empty-icon"><i class="bi bi-bell-slash"></i></span><strong>You’re all caught up</strong><p>When an adviser decides one of your credit requests, you’ll see the update here.</p></div> }
+  @else { <section class="notification-feed" aria-label="Credit decision notifications">
+    @for (notification of notifications; track notification.id) {
+      <article class="surface notification-card"><span class="notification-icon" [class.notification-approved]="notification.status === 'ACCEPTED'" [class.notification-declined]="notification.status === 'REJECTED'"><i [class.bi-check2]="notification.status === 'ACCEPTED'" [class.bi-x]="notification.status === 'REJECTED'"></i></span>
+        <div class="notification-body"><div class="notification-topline"><span class="eyebrow">CREDIT REQUEST DECISION</span><time>{{ notification.createdAt | date:'medium' }}</time></div><h2>{{ notification.reference }} <span class="status-chip" [class.status-accepted]="notification.status === 'ACCEPTED'" [class.status-rejected]="notification.status === 'REJECTED'">{{ notification.status }}</span></h2><p>{{ notification.decisionReason }}</p></div>
+      </article>
+    }
+  </section> }
 </section>

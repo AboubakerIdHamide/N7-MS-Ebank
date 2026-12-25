@@ -1,1 +1,16 @@
-.notifications-page { max-width: 900px; margin: 0 auto; }
+.notifications-page { max-width: 1000px; margin: 0 auto; }
+.notification-total { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; color: #67816c; background: #edf4e9; border-radius: 9px; font-size: 10px; font-weight: 650; }
+.notification-feed { display: grid; gap: 11px; }
+.notification-card { display: flex; align-items: flex-start; gap: 14px; padding: 19px; }
+.notification-icon { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; color: #8c6831; background: #faf2dc; border-radius: 12px; font-size: 17px; }
+.notification-approved { color: #41805a; background: #eaf5eb; }
+.notification-declined { color: #ad5551; background: #faeeeb; }
+.notification-body { min-width: 0; flex: 1; }
+.notification-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notification-topline .eyebrow { margin: 0; font-size: 8px; }
+.notification-topline time { color: #9aa49d; font-size: 9px; }
+.notification-body h2 { display: flex; align-items: center; gap: 9px; margin: 7px 0 5px; color: #2e4638; font-size: 14px; font-weight: 700; }
+.notification-body p { margin: 0; color: #77877b; font-size: 11px; line-height: 1.5; }
+.notifications-loading { display: flex; align-items: center; gap: 10px; padding: 23px; color: #87948b; font-size: 11px; }
+.notifications-loading span { width: 14px; height: 14px; border: 2px solid #dce9da; border-top-color: #568c61; border-radius: 50%; animation: spin .8s linear infinite; }
+@media (max-width: 550px) { .notification-card { padding: 14px; gap: 10px; } .notification-topline { align-items: flex-start; flex-direction: column; gap: 4px; } .notification-body h2 { flex-wrap: wrap; } }

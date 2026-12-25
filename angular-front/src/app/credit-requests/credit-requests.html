@@ -1,97 +1,43 @@
 <section class="credit-page">
-  <header class="mb-4">
-    <h1 class="h3 mb-1">Credit requests</h1>
-    <p class="text-secondary mb-0">Submit a request and follow its decision.</p>
-  </header>
+  <header class="page-heading"><div><span class="eyebrow">PERSONAL FINANCE</span><h1>Credit requests</h1><p>Apply in a few steps and keep every update in one place.</p></div><span class="request-count"><i class="bi bi-file-earmark-text"></i> {{ requests.length }} requests</span></header>
+  @if (submittedReference) { <div class="notice notice-success credit-notice" role="status"><i class="bi bi-check-circle-fill"></i><span>Your request is in. Keep this reference: <strong>{{ submittedReference }}</strong></span></div> }
+  @if (errorMessage) { <div class="notice notice-error credit-notice" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ errorMessage }}</span></div> }
 
-  @if (submittedReference) {
-    <div class="alert alert-success" role="status">
-      Request submitted. Your reference is <strong>{{ submittedReference }}</strong>.
-    </div>
-  }
-  @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-  }
-
-  <section class="card mb-4">
-    <div class="card-body">
-      <h2 class="h5">Link Telegram</h2>
-      @if (telegramLinked) {
-        <p class="mb-2">Your Telegram account is linked to this E-Bank client.</p>
-        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="refreshTelegramLinkStatus()">Refresh link status</button>
-      } @else {
-        <p class="text-secondary">Generate a one-time code here, then send <code>/link CODE</code> to the bot in a private chat. The code expires in 10 minutes.</p>
-        @if (telegramLink) {
-          <p class="mb-2">Link code: <code class="fs-5 user-select-all">{{ telegramLink.code }}</code></p>
-          <p class="small text-secondary">Expires {{ telegramLink.expiresAt | date:'medium' }}. After linking in Telegram, refresh this status.</p>
-        }
-        <button class="btn btn-outline-primary btn-sm" type="button" [disabled]="creatingTelegramLink" (click)="createTelegramLink()">
-          {{ creatingTelegramLink ? 'Generating…' : 'Generate link code' }}
-        </button>
-      }
-    </div>
-  </section>
-
-  <section class="card mb-4">
-    <div class="card-body">
-      <h2 class="h5">New request</h2>
+  <div class="credit-workbench">
+    <section class="surface request-builder"><div class="surface-pad">
+      <div class="section-head"><div><span class="eyebrow">NEW APPLICATION</span><h2 class="surface-title">Build your request</h2><p class="surface-subtitle">You’ll review everything before it is submitted.</p></div><span class="builder-step">{{ reviewing ? '02 / 02' : '01 / 02' }}</span></div>
       @if (!reviewing) {
-        <form #requestForm="ngForm" (ngSubmit)="reviewRequest()" class="row g-3 align-items-end">
-          <div class="col-md-5">
-            <label class="form-label" for="amount">Amount</label>
-            <input id="amount" name="amount" class="form-control" type="number" min="1" step="0.01"
-              [(ngModel)]="amount" required>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label" for="duration">Duration (months)</label>
-            <input id="duration" name="durationMonths" class="form-control" type="number" min="1" step="1"
-              [(ngModel)]="durationMonths" required>
-          </div>
-          <div class="col-md-3">
-            <button class="btn btn-primary w-100" type="submit" [disabled]="requestForm.invalid">Review request</button>
-          </div>
+        <form #requestForm="ngForm" (ngSubmit)="reviewRequest()" class="request-form">
+          <div><label class="field-label" for="amount">Amount requested</label><div class="input-with-icon"><i class="bi bi-cash-coin"></i><input id="amount" name="amount" class="field-input" type="number" min="1" step="0.01" placeholder="e.g. 85,000" [(ngModel)]="amount" required></div><span class="field-hint">Enter an amount greater than zero.</span></div>
+          <div><label class="field-label" for="duration">Repayment duration</label><div class="input-with-suffix"><input id="duration" name="durationMonths" class="field-input" type="number" min="1" step="1" placeholder="36" [(ngModel)]="durationMonths" required><span>months</span></div><span class="field-hint">Choose a duration in months.</span></div>
+          <button class="button request-continue" type="submit" [disabled]="requestForm.invalid">Review application <i class="bi bi-arrow-right"></i></button>
         </form>
       } @else {
-        <p class="mb-3">Confirm the request details before submitting:</p>
-        <dl class="row mb-3">
-          <dt class="col-sm-3">Amount</dt><dd class="col-sm-9">{{ amount }}</dd>
-          <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ durationMonths }} months</dd>
-        </dl>
-        <button class="btn btn-outline-secondary me-2" type="button" (click)="reviewing = false">Edit</button>
-        <button class="btn btn-primary" type="button" (click)="confirmRequest()" [disabled]="submitting">
-          {{ submitting ? 'Submitting…' : 'Confirm submission' }}
-        </button>
+        <div class="review-card"><span class="review-icon"><i class="bi bi-clipboard2-check"></i></span><span class="eyebrow">FINAL REVIEW</span><h3>Ready to submit?</h3><p>Check the details below. Your request will be sent to an adviser.</p><div class="review-details"><span>Requested amount<strong>{{ amount | number:'1.2-2' }}</strong></span><span>Repayment duration<strong>{{ durationMonths }} months</strong></span></div></div>
+        <div class="review-actions"><button class="button button-secondary" type="button" (click)="reviewing = false"><i class="bi bi-arrow-left"></i> Edit details</button><button class="button" type="button" (click)="confirmRequest()" [disabled]="submitting"><i class="bi bi-check2"></i> {{ submitting ? 'Submitting…' : 'Confirm request' }}</button></div>
       }
-    </div>
-  </section>
+    </div></section>
 
-  <section class="card">
-    <div class="card-body">
-      <h2 class="h5">Your requests</h2>
-      @if (loading) {
-        <p class="text-secondary mb-0">Loading requests…</p>
-      } @else if (requests.length === 0) {
-        <p class="text-secondary mb-0">You have not submitted a credit request.</p>
+    <aside class="telegram-panel">
+      <div class="telegram-orb"><i class="bi bi-send-fill"></i></div><span class="telegram-kicker">TELEGRAM CONNECT</span><h2>Start a request<br>from your chat.</h2><p>Link your private Telegram account to securely submit and follow requests with the E‑Bank assistant.</p>
+      @if (telegramLinked) {
+        <div class="telegram-linked"><i class="bi bi-check-circle-fill"></i><span><strong>Account connected</strong><small>Use /credit or /status in your private chat.</small></span></div>
+        <button class="telegram-refresh" type="button" (click)="refreshTelegramLinkStatus()">Refresh connection <i class="bi bi-arrow-clockwise"></i></button>
       } @else {
-        <div class="table-responsive">
-          <table class="table table-striped align-middle mb-0">
-            <thead><tr><th>Reference</th><th>Amount</th><th>Duration</th><th>Status</th><th>Submitted</th><th>Decision reason</th></tr></thead>
-            <tbody>
-              @for (request of requests; track request.id) {
-                <tr>
-                  <td>{{ request.reference }}</td>
-                  <td>{{ request.amount }}</td>
-                  <td>{{ request.durationMonths }} months</td>
-                  <td><span class="badge" [class.text-bg-warning]="request.status === 'PENDING'"
-                    [class.text-bg-success]="request.status === 'ACCEPTED'" [class.text-bg-danger]="request.status === 'REJECTED'">{{ request.status }}</span></td>
-                  <td>{{ request.submittedAt | date:'medium' }}</td>
-                  <td>{{ request.decisionReason || '—' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        @if (telegramLink) { <div class="link-code"><span>YOUR ONE-TIME CODE</span><code>{{ telegramLink.code }}</code><small>Expires {{ telegramLink.expiresAt | date:'shortTime' }}</small></div> }
+        <button class="button telegram-button" type="button" [disabled]="creatingTelegramLink" (click)="createTelegramLink()"><i class="bi bi-link-45deg"></i>{{ creatingTelegramLink ? 'Generating code…' : telegramLink ? 'Generate new code' : 'Connect Telegram' }}</button>
+        <span class="telegram-tip">Then send <strong>/link CODE</strong> to the bot. Code valid for 10 minutes.</span>
       }
-    </div>
-  </section>
+      <span class="telegram-decoration deco-a"></span><span class="telegram-decoration deco-b"></span>
+    </aside>
+  </div>
+
+  <section class="surface request-list"><div class="surface-pad">
+    <div class="section-head"><div><h2 class="surface-title">Your applications</h2><p class="surface-subtitle">Requests from Angular and Telegram appear here.</p></div><span class="count-pill">{{ requests.length }} total</span></div>
+    @if (loading) { <div class="loading-line"><span></span> Loading your applications…</div> }
+    @else if (requests.length === 0) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-inbox"></i></span><strong>No applications yet</strong><p>Your submitted credit requests will appear here with their latest status.</p></div> }
+    @else { <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Amount</th><th>Duration</th><th>Channel</th><th>Status</th><th>Submitted</th><th>Decision note</th></tr></thead><tbody>
+      @for (request of requests; track request.id) { <tr><td class="primary-cell">{{ request.reference }}</td><td>{{ request.amount | number:'1.2-2' }}</td><td>{{ request.durationMonths }} months</td><td><span class="channel-tag"><i [class.bi-globe2]="request.channel === 'ANGULAR'" [class.bi-telegram]="request.channel === 'TELEGRAM'"></i>{{ request.channel || 'ANGULAR' }}</span></td><td><span class="status-chip" [class.status-pending]="request.status === 'PENDING'" [class.status-accepted]="request.status === 'ACCEPTED'" [class.status-rejected]="request.status === 'REJECTED'">{{ request.status }}</span></td><td>{{ request.submittedAt | date:'mediumDate' }}</td><td>{{ request.decisionReason || 'Awaiting review' }}</td></tr> }
+    </tbody></table></div> }
+  </div></section>
 </section>

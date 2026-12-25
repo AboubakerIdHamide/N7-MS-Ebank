@@ -1,21 +1,34 @@
-<div class="p-3">
+<section class="accounts-page">
+  <header class="page-heading">
+    <div><span class="eyebrow">YOUR FINANCES</span><h1>Your accounts, at a glance.</h1><p>A clear view of your E‑Bank accounts and recent details.</p></div>
+    <span class="account-live"><i></i> All systems operational</span>
+  </header>
   @if (accounts$ | async; as state) {
     @if (state.status === RequestStatus.ERROR) {
-      <div class="text-danger">{{ state.errorMessage }}</div>
+      <div class="notice notice-error"><i class="bi bi-exclamation-circle"></i><span>{{ state.errorMessage }}</span></div>
     } @else if (state.status === RequestStatus.SUCCESS) {
-      <table class="table table-bordered table-striped">
-        <thead>
-          <tr><th>ID</th><th>Balance</th><th>Date</th><th>Type</th><th>Customer</th></tr>
-        </thead>
-        <tbody>
+      <section class="accounts-summary">
+        <div class="summary-copy"><span class="eyebrow">ACCOUNT OVERVIEW</span><h2>Everything in one place.</h2><p>Your account information is protected and available whenever you need it.</p></div>
+        <div class="summary-count"><span>OPEN ACCOUNTS</span><strong>{{ state.accounts.length }}</strong></div>
+        <span class="summary-orbit orbit-one"></span><span class="summary-orbit orbit-two"></span>
+      </section>
+      <div class="account-section-head"><div><h2>Your accounts</h2><p>Account details and current balances</p></div><span class="count-pill">{{ state.accounts.length }} total</span></div>
+      @if (state.accounts.length === 0) {
+        <div class="surface empty-state"><span class="empty-icon"><i class="bi bi-wallet2"></i></span><strong>No accounts to show</strong><p>Your accounts will appear here when they are available.</p></div>
+      } @else {
+        <div class="account-grid">
           @for (account of state.accounts; track account.id) {
-            <tr>
-              <td>{{ account.id }}</td><td>{{ account.balance }}</td>
-              <td>{{ account.createdAt }}</td><td>{{ account.type }}</td><td>{{ account.customerId }}</td>
-            </tr>
+            <article class="account-card">
+              <div class="account-card-top"><span class="account-icon"><i class="bi bi-wallet2"></i></span><span class="account-state"><i></i> Active</span></div>
+              <span class="account-kind">{{ account.type || 'Bank account' }}</span>
+              <span class="account-number">Account #{{ account.id }}</span>
+              <span class="account-balance-label">AVAILABLE BALANCE</span>
+              <strong class="account-balance">{{ account.balance | number:'1.2-2' }}</strong>
+              <div class="account-card-foot"><span>Customer {{ account.customerId }}</span><span>Opened {{ account.createdAt | date:'mediumDate' }}</span></div>
+            </article>
           }
-        </tbody>
-      </table>
+        </div>
+      }
     }
   }
-</div>
+</section>

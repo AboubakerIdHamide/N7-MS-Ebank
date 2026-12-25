@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { NotificationService } from './notification.service';
 import { CreditNotification } from '../model/notification.model';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-notifications',
@@ -16,10 +17,9 @@ export class Notifications implements OnInit {
   errorMessage = '';
 
   ngOnInit(): void {
-    this.notificationService.getNotifications().subscribe({
+    this.notificationService.getNotifications().pipe(finalize(() => this.loading = false)).subscribe({
       next: notifications => this.notifications = notifications,
-      error: () => this.errorMessage = 'Could not load notifications.',
-      complete: () => this.loading = false
+      error: () => this.errorMessage = 'Could not load notifications.'
     });
   }
 }

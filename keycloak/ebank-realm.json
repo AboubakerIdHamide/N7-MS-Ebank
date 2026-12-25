@@ -1,5 +1,7 @@
 {
   "realm": "ebank",
+  "displayName": "Northstar E‑Bank",
+  "loginTheme": "ebank",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,
@@ -64,9 +66,9 @@
       "username": "client1",
       "enabled": true,
       "emailVerified": true,
-      "firstName": "client1",
-      "lastName": "Demo",
-      "email": "client1@example.test",
+      "firstName": "Yasser",
+      "lastName": "El Amrani",
+      "email": "yasser@example.test",
       "realmRoles": [
         "CLIENT"
       ],
@@ -87,9 +89,9 @@
       "username": "client2",
       "enabled": true,
       "emailVerified": true,
-      "firstName": "client2",
-      "lastName": "Demo",
-      "email": "client2@example.test",
+      "firstName": "Imane",
+      "lastName": "Benali",
+      "email": "imane@example.test",
       "realmRoles": [
         "CLIENT"
       ],
@@ -110,9 +112,9 @@
       "username": "adviser",
       "enabled": true,
       "emailVerified": true,
-      "firstName": "adviser",
-      "lastName": "Demo",
-      "email": "adviser@example.test",
+      "firstName": "Othman",
+      "lastName": "Admin",
+      "email": "othman@example.test",
       "realmRoles": [
         "ADVISER"
       ],

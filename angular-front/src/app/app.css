@@ -1,1 +1,37 @@
-.navbar-brand { font-weight: 600; }
+:host { display: block; min-height: 100vh; }
+.app-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+.sidebar { background: #142b28; color: #f4f7f2; display: flex; flex-direction: column; min-height: 100vh; padding: 27px 17px 20px; }
+.brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; padding: 0 8px; margin-bottom: 51px; }
+.brand-mark { width: 37px; height: 37px; display: block; border-radius: 12px; }
+.brand-copy { display: grid; gap: 1px; line-height: 1.1; }
+.brand-copy strong { font-size: 18px; letter-spacing: -.6px; }
+.brand-copy small { color: #9eb4ad; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.nav-caption { color: #829a91; font-size: 10px; font-weight: 700; letter-spacing: .14em; padding: 0 12px; margin-bottom: 12px; }
+.side-nav { display: grid; gap: 5px; }
+.side-nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #b8c8c1; font-size: 13px; font-weight: 550; text-decoration: none; transition: background .18s ease, color .18s ease; }
+.side-nav a i { width: 18px; font-size: 16px; }
+.side-nav a:hover { color: #fff; background: #203a36; }
+.side-nav a.active { color: #152b27; background: #c7f36b; }
+.sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 15px 10px 3px; border-top: 1px solid #2d4640; }
+.secure-mark { width: 31px; height: 31px; display: grid; place-items: center; background: #1f3d37; color: #b9e575; border-radius: 9px; }
+.sidebar-foot span:last-child, .user-copy { display: grid; gap: 2px; }
+.sidebar-foot strong { font-size: 11px; font-weight: 650; }
+.sidebar-foot small { color: #91a69e; font-size: 10px; }
+.workspace { min-width: 0; background: #f5f7f4; display: flex; flex-direction: column; }
+.topbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(255,255,255,.82); border-bottom: 1px solid #e9ede8; }
+.breadcrumb { display: flex; align-items: center; gap: 10px; color: #82908b; font-size: 12px; }
+.breadcrumb i { font-size: 9px; color: #b1bbb5; }
+.breadcrumb strong { color: #243a34; font-weight: 600; }
+.topbar-user { position: relative; display: flex; align-items: center; gap: 10px; }
+.online-dot { position: absolute; top: 25px; left: 27px; width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; background: #64bf77; }
+.user-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #e1ebd7; color: #315b42; font-size: 13px; font-weight: 750; }
+.user-copy { min-width: 82px; }
+.user-copy strong { color: #243a34; font-size: 12px; font-weight: 650; }
+.user-copy small { color: #87948e; font-size: 10px; }
+.icon-button { width: 35px; height: 35px; margin-left: 8px; border: 1px solid #e9ede8; border-radius: 10px; color: #5b6d65; background: #fff; transition: background .18s ease, color .18s ease; }
+.icon-button:hover { color: #193830; background: #edf5e7; }
+.page-content { width: min(100%, 1450px); margin: 0 auto; padding: 38px 40px 44px; flex: 1; }
+.app-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 40px 18px; color: #9aa49e; font-size: 10px; letter-spacing: .02em; }
+.app-footer i { margin-left: 4px; color: #5c9975; }
+@media (max-width: 900px) { .app-shell { grid-template-columns: 205px minmax(0, 1fr); } .topbar { padding: 0 24px; } .page-content { padding: 30px 24px 38px; } .app-footer { padding-inline: 24px; } }
+@media (max-width: 640px) { .app-shell { display: block; } .sidebar { min-height: auto; padding: 13px 14px; } .brand { margin: 0 0 13px; } .nav-caption, .sidebar-foot { display: none; } .side-nav { display: flex; gap: 4px; overflow-x: auto; } .side-nav a { min-height: 38px; padding: 0 10px; white-space: nowrap; font-size: 11px; } .side-nav a i { font-size: 14px; } .topbar { min-height: 58px; padding: 0 16px; } .breadcrumb { display: none; } .page-content { padding: 25px 16px 35px; } .app-footer { padding: 0 16px 14px; } }

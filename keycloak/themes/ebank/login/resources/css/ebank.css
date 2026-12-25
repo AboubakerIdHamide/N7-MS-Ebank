@@ -1,0 +1,13 @@
+body, .pf-v5-c-page { background: #f4f7f3 !important; color: #20372c !important; font-family: 'DM Sans', 'Segoe UI', sans-serif !important; }
+.login-pf-page { min-height: 100vh; display: grid; place-items: center; padding: 28px; background: radial-gradient(circle at 12% 10%, #e7f0df 0, transparent 30%), radial-gradient(circle at 90% 88%, #dceadd 0, transparent 28%), #f4f7f3 !important; }
+.login-pf-page .card-pf, .pf-v5-c-login__main { max-width: 430px; margin: 0 auto; padding: 34px 38px !important; border: 1px solid #e3ebe3 !important; border-radius: 20px !important; background: rgba(255,255,255,.97) !important; box-shadow: 0 20px 65px rgba(31,66,46,.11) !important; }
+#kc-header, #kc-header-wrapper { color: #244937 !important; font-family: 'Manrope', 'DM Sans', sans-serif !important; font-size: 18px !important; font-weight: 800 !important; letter-spacing: -.7px !important; }
+#kc-header-wrapper { padding: 0 0 24px !important; text-transform: lowercase; }
+#kc-page-title, .pf-v5-c-title { color: #22382c !important; font-family: 'Manrope', 'DM Sans', sans-serif !important; font-size: 25px !important; font-weight: 750 !important; letter-spacing: -.8px !important; }
+.pf-v5-c-form-control, input[type='text'], input[type='password'] { min-height: 45px !important; color: #263c30 !important; border: 1px solid #dce6dc !important; border-radius: 9px !important; background: #fbfcfa !important; box-shadow: none !important; }
+.pf-v5-c-form-control:focus, input[type='text']:focus, input[type='password']:focus { border-color: #76a36d !important; box-shadow: 0 0 0 3px rgba(118,163,109,.14) !important; }
+.pf-v5-c-button.pf-m-primary, #kc-login { min-height: 45px !important; color: #fff !important; border: 1px solid #254b3c !important; border-radius: 9px !important; background: #254b3c !important; font-weight: 700 !important; }
+.pf-v5-c-button.pf-m-primary:hover, #kc-login:hover { background: #193b30 !important; }
+.pf-v5-c-form__label, label { color: #52665a !important; font-size: 12px !important; font-weight: 650 !important; }
+a { color: #477453 !important; }
+.pf-v5-c-alert { border-radius: 9px !important; }

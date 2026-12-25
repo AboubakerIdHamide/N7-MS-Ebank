@@ -1,1 +1,33 @@
-:host { display: block; }
+.assistant-page { max-width: 1120px; margin: 0 auto; }
+.assistant-layout { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr); gap: 15px; align-items: stretch; }
+.assistant-intro { position: relative; min-height: 440px; overflow: hidden; padding: 25px; color: #eff6ee; background: linear-gradient(145deg, #285340, #16372f 70%, #102c28); border-radius: 16px; }
+.assistant-spark { width: 37px; height: 37px; display: grid; place-items: center; margin-bottom: 28px; color: #183b2e; background: #c7f36b; border-radius: 12px; font-size: 16px; }
+.assistant-intro .eyebrow { color: #c7e39f; }
+.assistant-intro h2 { margin: 0; color: #f6f8f1; font-size: 28px; font-weight: 750; letter-spacing: -1px; line-height: 1.12; }
+.assistant-intro > p { margin: 12px 0 22px; color: #c0d1c5; font-size: 11px; line-height: 1.6; }
+.assistant-example { display: flex; align-items: center; gap: 8px; padding: 11px; color: #d7e7d9; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(255,255,255,.05); font-size: 10px; }
+.assistant-example i { color: #c7e99c; }
+.assistant-chat { min-height: 440px; display: flex; flex-direction: column; overflow: hidden; }
+.assistant-chat-head { display: flex; align-items: center; gap: 10px; padding: 15px 17px; border-bottom: 1px solid #edf1ed; }
+.assistant-avatar { width: 34px; height: 34px; display: grid; place-items: center; color: #507a57; background: #edf5e9; border-radius: 11px; }
+.assistant-chat-head > span:nth-child(2) { display: grid; gap: 2px; }
+.assistant-chat-head strong { color: #2d4638; font-size: 11px; }
+.assistant-chat-head small { color: #97a198; font-size: 9px; }
+.assistant-chat-head > i { margin-left: auto; color: #a0aaa2; }
+.assistant-chat-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px; }
+.assistant-empty { display: grid; justify-items: center; text-align: center; }
+.assistant-empty .empty-icon { margin-bottom: 8px; }
+.assistant-empty strong { color: #496151; font-size: 12px; }
+.assistant-empty p { margin: 5px 0 0; color: #98a299; font-size: 10px; }
+.assistant-composer { display: flex; gap: 8px; align-items: center; margin: 0 16px; padding: 7px; border: 1px solid #dfe8df; border-radius: 12px; background: #fbfcfa; }
+.assistant-composer input { min-width: 0; flex: 1; padding: 0 8px; color: #344d3c; border: 0; outline: 0; background: transparent; font-size: 11px; }
+.assistant-composer input::placeholder { color: #a4aea6; }
+.assistant-disclaimer { margin: 8px 17px 14px; color: #a2aaa4; font-size: 8px; text-align: center; }
+.assistant-answer { display: flex; align-items: flex-start; gap: 9px; color: #51655a; font-size: 11px; line-height: 1.6; }
+.assistant-avatar-small { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; font-size: 11px; }
+.assistant-answer > div { min-width: 0; flex: 1; }
+.assistant-name { display: block; margin-bottom: 5px; color: #4b6653; font-size: 9px; font-weight: 700; }
+.assistant-answer markdown ::ng-deep p { margin: 0 0 7px; }
+.assistant-answer markdown ::ng-deep table { width: 100%; border-collapse: collapse; }
+.assistant-answer markdown ::ng-deep th, .assistant-answer markdown ::ng-deep td { padding: 7px; border-bottom: 1px solid #e9eee9; text-align: left; }
+@media (max-width: 760px) { .assistant-layout { grid-template-columns: 1fr; } .assistant-intro { min-height: 0; padding: 20px; } .assistant-intro h2 br { display: none; } .assistant-spark { margin-bottom: 15px; } .assistant-chat { min-height: 380px; } }

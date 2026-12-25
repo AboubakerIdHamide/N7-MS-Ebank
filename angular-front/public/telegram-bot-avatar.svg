@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Northstar E-Bank Telegram bot avatar</title>
+  <rect width="512" height="512" rx="150" fill="#173b31"/>
+  <circle cx="256" cy="256" r="184" fill="#c7f36b" opacity=".12"/>
+  <circle cx="256" cy="256" r="149" fill="none" stroke="#c7f36b" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M116 249 386 145c17-7 33 9 26 26l-104 270c-7 18-32 18-39 0l-48-111-111-48c-18-8-17-26 6-33Z" fill="#c7f36b"/>
+  <path d="m221 330 22 81c4 14 23 16 30 3l38-76-90-8Z" fill="#9bc74c"/>
+  <path d="m163 256 111 49 82-118-193 134" fill="none" stroke="#173b31" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/>
+</svg>

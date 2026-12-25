@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -7,7 +7,7 @@ import { CreditRequestService } from './credit-request.service';
 
 @Component({
   selector: 'app-credit-requests',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, DecimalPipe, FormsModule],
   templateUrl: './credit-requests.html',
   styleUrl: './credit-requests.css'
 })

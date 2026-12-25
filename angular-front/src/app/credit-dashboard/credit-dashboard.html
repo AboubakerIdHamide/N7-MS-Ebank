@@ -1,81 +1,31 @@
 <section class="dashboard-page">
-  <header class="mb-4">
-    <h1 class="h3 mb-1">Credit requests dashboard</h1>
-    <p class="text-secondary mb-0">Review client requests and track decisions.</p>
-  </header>
+  <header class="page-heading"><div><span class="eyebrow">ADVISER WORKSPACE</span><h1>Credit review</h1><p>One queue for every request, from Angular and Telegram.</p></div><span class="review-live"><i></i> LIVE PORTFOLIO</span></header>
+  @if (errorMessage) { <div class="notice notice-error dashboard-error"><i class="bi bi-exclamation-circle"></i><span>{{ errorMessage }}</span></div> }
 
-  @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-  }
+  <section class="surface period-filter"><div class="period-copy"><span class="filter-icon"><i class="bi bi-calendar3"></i></span><div><h2 class="surface-title">Submission period</h2><p class="surface-subtitle">Filter the overview by the date requests were submitted.</p></div></div><div class="period-controls"><label><span class="field-label">FROM</span><input id="fromDate" name="fromDate" class="field-input" type="date" [(ngModel)]="fromDate"></label><label><span class="field-label">TO</span><input id="toDate" name="toDate" class="field-input" type="date" [(ngModel)]="toDate"></label><div class="period-actions"><button class="button" type="button" (click)="load()">Apply filter</button><button class="button button-secondary" type="button" (click)="fromDate = ''; toDate = ''; load()">Reset</button></div></div></section>
 
-  <section class="card mb-4">
-    <div class="card-body">
-      <h2 class="h5">Submission period</h2>
-      <div class="row g-3 align-items-end">
-        <div class="col-md-4">
-          <label class="form-label" for="fromDate">From</label>
-          <input id="fromDate" name="fromDate" class="form-control" type="date" [(ngModel)]="fromDate">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label" for="toDate">To</label>
-          <input id="toDate" name="toDate" class="form-control" type="date" [(ngModel)]="toDate">
-        </div>
-        <div class="col-md-4">
-          <button class="btn btn-primary me-2" type="button" (click)="load()">Apply period</button>
-          <button class="btn btn-outline-secondary" type="button" (click)="fromDate = ''; toDate = ''; load()">Clear</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  @if (loading) {
-    <p class="text-secondary">Loading dashboard…</p>
-  } @else if (dashboard) {
-    <section class="row g-3 mb-4" aria-label="Credit request totals">
-      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Pending</div><div class="display-6">{{ dashboard.pending }}</div></div></article></div>
-      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Accepted</div><div class="display-6">{{ dashboard.accepted }}</div></div></article></div>
-      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Rejected</div><div class="display-6">{{ dashboard.rejected }}</div></div></article></div>
-      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Average decision time</div><div class="display-6">{{ dashboard.averageDecisionHours | number:'1.1-1' }} <small class="fs-6">hours</small></div></div></article></div>
+  @if (loading) { <div class="dashboard-loading"><span></span> Updating portfolio…</div> }
+  @else if (dashboard) {
+    <section class="metric-grid" aria-label="Credit request totals">
+      <article class="metric-card metric-pending"><span class="metric-symbol"><i class="bi bi-hourglass-split"></i></span><span class="metric-label">Pending review</span><strong>{{ dashboard.pending }}</strong><small>Awaiting adviser action</small></article>
+      <article class="metric-card metric-accepted"><span class="metric-symbol"><i class="bi bi-check2-circle"></i></span><span class="metric-label">Accepted</span><strong>{{ dashboard.accepted }}</strong><small>Approved applications</small></article>
+      <article class="metric-card metric-rejected"><span class="metric-symbol"><i class="bi bi-x-circle"></i></span><span class="metric-label">Rejected</span><strong>{{ dashboard.rejected }}</strong><small>Declined applications</small></article>
+      <article class="metric-card metric-time"><span class="metric-symbol"><i class="bi bi-stopwatch"></i></span><span class="metric-label">Average decision time</span><strong>{{ dashboard.averageDecisionHours | number:'1.1-1' }}<small>h</small></strong><small>For completed requests</small></article>
     </section>
   }
 
-  <section class="card">
-    <div class="card-body">
-      <h2 class="h5">All credit requests</h2>
-      @if (requests.length === 0 && !loading) {
-        <p class="text-secondary mb-0">No credit requests have been submitted.</p>
-      } @else {
-        <div class="table-responsive">
-          <table class="table table-striped align-middle mb-0">
-            <thead><tr><th>Reference</th><th>Client</th><th>Amount</th><th>Duration</th><th>Submitted</th><th>Status / decision</th></tr></thead>
-            <tbody>
-              @for (request of requests; track request.id) {
-                <tr>
-                  <td>{{ request.reference }}</td>
-                  <td>{{ request.customerId }}</td>
-                  <td>{{ request.amount }}</td>
-                  <td>{{ request.durationMonths }} months</td>
-                  <td>{{ request.submittedAt | date:'medium' }}</td>
-                  <td>
-                    @if (request.status === 'PENDING') {
-                      <label class="visually-hidden" [for]="'reason-' + request.id">Decision reason</label>
-                      <input class="form-control form-control-sm mb-2" [id]="'reason-' + request.id" type="text"
-                        placeholder="Decision reason" [(ngModel)]="reasons[request.id]">
-                      <button class="btn btn-sm btn-success me-2" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null"
-                        (click)="decide(request, 'ACCEPTED')">Accept</button>
-                      <button class="btn btn-sm btn-danger" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null"
-                        (click)="decide(request, 'REJECTED')">Reject</button>
-                    } @else {
-                      <span class="badge" [class.text-bg-success]="request.status === 'ACCEPTED'" [class.text-bg-danger]="request.status === 'REJECTED'">{{ request.status }}</span>
-                      <div class="small mt-1">{{ request.decisionReason }}</div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </div>
-  </section>
+  <section class="surface adviser-queue"><div class="surface-pad">
+    <div class="section-head"><div><h2 class="surface-title">Request queue</h2><p class="surface-subtitle">Review the details, add a reason, then record a decision.</p></div><span class="queue-count"><i class="bi bi-inboxes"></i> {{ requests.length }} items</span></div>
+    @if (requests.length === 0 && !loading) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-inbox"></i></span><strong>Your queue is clear</strong><p>New credit requests will be listed here as clients submit them.</p></div> }
+    @else { <div class="data-table-wrap"><table class="data-table adviser-table"><thead><tr><th>Application</th><th>Client</th><th>Amount / term</th><th>Channel</th><th>Submitted</th><th>Decision</th></tr></thead><tbody>
+      @for (request of requests; track request.id) { <tr>
+        <td><span class="primary-cell">{{ request.reference }}</span><span class="request-status-line"><span class="status-chip" [class.status-pending]="request.status === 'PENDING'" [class.status-accepted]="request.status === 'ACCEPTED'" [class.status-rejected]="request.status === 'REJECTED'">{{ request.status }}</span></span></td>
+        <td><span class="client-avatar">{{ request.customerId }}</span> Client {{ request.customerId }}</td>
+        <td><strong class="amount-cell">{{ request.amount | number:'1.2-2' }}</strong><small class="term-cell">{{ request.durationMonths }} months</small></td>
+        <td><span class="channel-tag"><i [class.bi-globe2]="request.channel === 'ANGULAR'" [class.bi-telegram]="request.channel === 'TELEGRAM'"></i>{{ request.channel || 'ANGULAR' }}</span></td>
+        <td>{{ request.submittedAt | date:'mediumDate' }}</td>
+        <td class="decision-cell">@if (request.status === 'PENDING') { <label class="sr-only" [for]="'reason-' + request.id">Decision reason</label><input class="field-input reason-input" [id]="'reason-' + request.id" type="text" placeholder="Add decision reason" [(ngModel)]="reasons[request.id]"><div class="decision-actions"><button class="button button-small" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null" (click)="decide(request, 'ACCEPTED')"><i class="bi bi-check2"></i> Accept</button><button class="button button-danger button-small" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null" (click)="decide(request, 'REJECTED')"><i class="bi bi-x"></i> Reject</button></div> } @else { <span class="decision-reason">{{ request.decisionReason }}</span> }</td>
+      </tr> }
+    </tbody></table></div> }
+  </div></section>
 </section>
