@@ -35,6 +35,14 @@ public class TelegramCreditFlow {
 
     public String handle(long telegramUserId, String message) {
         String text = message.trim();
+        if (text.equalsIgnoreCase("/status")) {
+            if (!mcp.isLinked(telegramUserId)) return linkInstruction();
+            try {
+                return mcp.getMyCreditRequests(telegramUserId);
+            } catch (RuntimeException error) {
+                return "Could not load your credit requests. Try /status again.";
+            }
+        }
         if (text.equalsIgnoreCase("/credit")) {
             if (!mcp.isLinked(telegramUserId)) return linkInstruction();
             drafts.put(telegramUserId, new Draft());

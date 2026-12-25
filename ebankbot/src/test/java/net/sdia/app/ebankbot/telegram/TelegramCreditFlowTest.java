@@ -47,4 +47,26 @@ class TelegramCreditFlowTest {
         verify(mcp).submitCreditRequest(73L, new BigDecimal("80000"), 24);
         assertFalse(flow.hasDraft(73L));
     }
+
+    @Test
+    void statusCommandReturnsOnlyTheLinkedUsersRequests() {
+        when(mcp.isLinked(73L)).thenReturn(true);
+        when(mcp.getMyCreditRequests(73L)).thenReturn("CR-demo | ACCEPTED | 80000 | 24 months");
+
+        String response = flow.handle(73L, "/status");
+
+        assertTrue(response.contains("CR-demo"));
+        assertTrue(response.contains("ACCEPTED"));
+        verify(mcp).getMyCreditRequests(73L);
+    }
+
+    @Test
+    void statusCommandRequiresTelegramLink() {
+        when(mcp.isLinked(73L)).thenReturn(false);
+
+        String response = flow.handle(73L, "/status");
+
+        assertTrue(response.contains("generate a Telegram link code"));
+        verify(mcp, never()).getMyCreditRequests(anyLong());
+    }
 }

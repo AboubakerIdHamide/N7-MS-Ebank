@@ -6,6 +6,7 @@ import org.springaicommunity.mcp.annotation.McpTool;
 import org.springaicommunity.mcp.annotation.McpToolParam;
 
 import java.math.BigDecimal;
+import java.util.stream.Collectors;
 
 @Component
 public class CreditRequestMcpTools {
@@ -39,5 +40,18 @@ public class CreditRequestMcpTools {
         Long customerId = telegramLinks.customerIdForTelegram(telegramUserId);
         var request = creditRequests.createRequest(customerId, amount, durationMonths, CreditRequestChannel.TELEGRAM);
         return "Credit request " + request.getReference() + " created with status PENDING";
+    }
+
+    @McpTool(description = "List credit requests owned by the client linked to this private Telegram user")
+    public String getMyCreditRequests(
+            @McpToolParam(description = "Telegram numeric user ID from the private chat") Long telegramUserId) {
+        Long customerId = telegramLinks.customerIdForTelegram(telegramUserId);
+        var requests = creditRequests.getRequestsForCustomer(customerId);
+        if (requests.isEmpty()) return "You have no credit requests yet.";
+        return requests.stream()
+                .map(request -> request.getReference() + " | " + request.getStatus() + " | " + request.getChannel() + " | "
+                        + request.getAmount() + " | " + request.getDurationMonths() + " months"
+                        + (request.getDecisionReason() == null ? "" : " | reason: " + request.getDecisionReason()))
+                .collect(Collectors.joining("\n"));
     }
 }

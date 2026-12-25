@@ -30,6 +30,10 @@ public class CreditMcpClient {
                 "telegramUserId", telegramUserId, "amount", amount, "durationMonths", durationMonths));
     }
 
+    public String getMyCreditRequests(Long telegramUserId) {
+        return call("getMyCreditRequests", Map.of("telegramUserId", telegramUserId));
+    }
+
     private String call(String toolName, Map<String, Object> arguments) {
         McpSyncClient client = clients.stream()
                 .filter(candidate -> candidate.listTools().tools().stream().anyMatch(tool -> tool.name().equals(toolName)))

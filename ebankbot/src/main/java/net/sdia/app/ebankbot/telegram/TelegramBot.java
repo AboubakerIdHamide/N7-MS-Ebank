@@ -57,12 +57,14 @@ public class TelegramBot extends TelegramLongPollingBot {
                 response = TelegramCreditFlow.linkInstruction() + " After linking, send /credit to start.";
             } else if (query.toLowerCase().startsWith("/link ")) {
                 response = creditFlow.link(userId, query.substring(6).trim());
+            } else if (query.equalsIgnoreCase("/status")) {
+                response = creditFlow.handle(userId, query);
             } else if (query.equalsIgnoreCase("/credit") || creditFlow.hasDraft(userId)) {
                 response = creditFlow.handle(userId, query);
             } else if (!creditFlow.isLinked(userId)) {
                 response = TelegramCreditFlow.linkInstruction();
             } else {
-                response = "Send /credit to submit a credit request, or /help for instructions.";
+                response = "Send /credit to submit a request, /status to view yours, or /help for instructions.";
             }
 
             SendMessage sendMessage = new SendMessage();

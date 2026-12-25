@@ -96,7 +96,7 @@ if __name__ == '__main__':
     mcp_call(mcp_token, {'jsonrpc': '2.0', 'method': 'notifications/initialized'}, session)
     tools, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}, session)
     tool_names = {tool['name'] for tool in tools['result']['tools']}
-    assert {'linkTelegramAccount', 'isTelegramLinked', 'submitCreditRequest'} <= tool_names, tool_names
+    assert {'linkTelegramAccount', 'isTelegramLinked', 'submitCreditRequest', 'getMyCreditRequests'} <= tool_names, tool_names
     if not linked_state:
         linked, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {
             'name': 'linkTelegramAccount', 'arguments': {'code': link['code'], 'telegramUserId': telegram_user_id}
@@ -122,6 +122,11 @@ if __name__ == '__main__':
     assert status == 201, ('Create request', status)
     assert created['reference'].startswith('CR-') and created['status'] == 'PENDING'
     assert created['customerId'] == 1 and created['durationMonths'] == 48
+    tracking, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 7, 'method': 'tools/call', 'params': {
+        'name': 'getMyCreditRequests', 'arguments': {'telegramUserId': telegram_user_id}
+    }}, session)
+    tracking_text = json.dumps(tracking)
+    assert created['reference'] in tracking_text and 'TELEGRAM' in tracking_text and 'PENDING' in tracking_text, tracking
 
     status, client_requests = request(BASE, client1)
     assert status == 200 and any(item['reference'] == created['reference'] for item in client_requests)
