@@ -1,5 +1,7 @@
 # E-Bank microservices
 
+For a short recorded walkthrough, see [DEMO_README.md](DEMO_README.md).
+
 Spring Boot 3.5 / Java 21, Eureka, Gateway, OpenFeign, JPA/H2, Spring AI/MCP,
 Angular 21, Keycloak and Groq. This extends the existing course project.
 
