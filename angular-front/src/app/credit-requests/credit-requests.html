@@ -1,0 +1,78 @@
+<section class="credit-page">
+  <header class="mb-4">
+    <h1 class="h3 mb-1">Credit requests</h1>
+    <p class="text-secondary mb-0">Submit a request and follow its decision.</p>
+  </header>
+
+  @if (submittedReference) {
+    <div class="alert alert-success" role="status">
+      Request submitted. Your reference is <strong>{{ submittedReference }}</strong>.
+    </div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5">New request</h2>
+      @if (!reviewing) {
+        <form #requestForm="ngForm" (ngSubmit)="reviewRequest()" class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label" for="amount">Amount</label>
+            <input id="amount" name="amount" class="form-control" type="number" min="1" step="0.01"
+              [(ngModel)]="amount" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="duration">Duration (months)</label>
+            <input id="duration" name="durationMonths" class="form-control" type="number" min="1" step="1"
+              [(ngModel)]="durationMonths" required>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-primary w-100" type="submit" [disabled]="requestForm.invalid">Review request</button>
+          </div>
+        </form>
+      } @else {
+        <p class="mb-3">Confirm the request details before submitting:</p>
+        <dl class="row mb-3">
+          <dt class="col-sm-3">Amount</dt><dd class="col-sm-9">{{ amount }}</dd>
+          <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ durationMonths }} months</dd>
+        </dl>
+        <button class="btn btn-outline-secondary me-2" type="button" (click)="reviewing = false">Edit</button>
+        <button class="btn btn-primary" type="button" (click)="confirmRequest()" [disabled]="submitting">
+          {{ submitting ? 'Submitting…' : 'Confirm submission' }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <h2 class="h5">Your requests</h2>
+      @if (loading) {
+        <p class="text-secondary mb-0">Loading requests…</p>
+      } @else if (requests.length === 0) {
+        <p class="text-secondary mb-0">You have not submitted a credit request.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Reference</th><th>Amount</th><th>Duration</th><th>Status</th><th>Submitted</th><th>Decision reason</th></tr></thead>
+            <tbody>
+              @for (request of requests; track request.id) {
+                <tr>
+                  <td>{{ request.reference }}</td>
+                  <td>{{ request.amount }}</td>
+                  <td>{{ request.durationMonths }} months</td>
+                  <td><span class="badge" [class.text-bg-warning]="request.status === 'PENDING'"
+                    [class.text-bg-success]="request.status === 'ACCEPTED'" [class.text-bg-danger]="request.status === 'REJECTED'">{{ request.status }}</span></td>
+                  <td>{{ request.submittedAt | date:'medium' }}</td>
+                  <td>{{ request.decisionReason || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+</section>

@@ -133,6 +133,7 @@ H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
 | Gateway accounts | http://localhost:9999/ebank-service/accounts |
 | Gateway customers | http://localhost:9999/customer-service/customers |
 | Credit requests | http://localhost:9999/credit-service/credit-requests |
+| Angular credit requests | http://localhost:4200/credits |
 | Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
 | Customer MCP | http://localhost:8056/mcp |
 | Account MCP | http://localhost:8057/mcp |

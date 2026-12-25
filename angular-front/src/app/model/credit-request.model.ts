@@ -1,0 +1,13 @@
+export type CreditRequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
+
+export interface CreditRequest {
+  id: number;
+  reference: string;
+  customerId: number;
+  amount: number;
+  durationMonths: number;
+  status: CreditRequestStatus;
+  decisionReason?: string;
+  submittedAt: string;
+  decidedAt?: string;
+}

@@ -5,7 +5,8 @@ import urllib.parse
 import urllib.request
 
 
-BASE = 'http://localhost:8059/credit-requests'
+BASE = 'http://localhost:9999/credit-service/credit-requests'
+SERVICE_BASE = 'http://localhost:8059/credit-requests'
 
 
 def request(url, token=None, body=None):
@@ -32,7 +33,14 @@ def token(username):
 
 
 if __name__ == '__main__':
-    assert request(BASE)[0] == 401, 'Anonymous requests must be rejected'
+    assert request(SERVICE_BASE)[0] == 401, 'Anonymous service requests must be rejected'
+    assert request(BASE)[0] == 401, 'Anonymous Gateway requests must be rejected'
+    preflight = urllib.request.Request(BASE, method='OPTIONS', headers={
+        'Origin': 'http://localhost:4200', 'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'authorization,content-type'
+    })
+    with urllib.request.urlopen(preflight, timeout=10) as response:
+        assert response.headers.get('Access-Control-Allow-Origin') == 'http://localhost:4200'
     client1, client2, adviser = (token(user) for user in ('client1', 'client2', 'adviser'))
     status, created = request(BASE, client1, {'amount': 120000, 'durationMonths': 48})
     assert status == 201, ('Create request', status)

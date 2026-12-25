@@ -2,6 +2,9 @@
   <a class="navbar-brand" routerLink="/accounts">Bank</a>
   <div class="navbar-nav">
     <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Accounts</a>
+    @if (auth.hasRole('CLIENT')) {
+      <a class="nav-link" routerLink="/credits" routerLinkActive="active">Credit requests</a>
+    }
     @if (auth.hasRole('ADVISER')) {
       <a class="nav-link" routerLink="/bot" routerLinkActive="active">Bot</a>
     }
