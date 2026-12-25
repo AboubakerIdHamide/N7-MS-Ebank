@@ -40,3 +40,5 @@ angular-front/dist/
 
 # Local provider credentials
 .env.local
+
+__pycache__/
