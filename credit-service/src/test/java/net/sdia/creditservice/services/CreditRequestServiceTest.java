@@ -10,6 +10,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -55,5 +58,30 @@ class CreditRequestServiceTest {
         assertEquals("Insufficient income", decided.getDecisionReason());
         assertNotNull(decided.getDecidedAt());
         assertThrows(IllegalArgumentException.class, () -> service.decide(4L, CreditRequestStatus.ACCEPTED, " "));
+    }
+
+    @Test
+    void dashboardCountsRequestsAndAveragesOnlyCompletedDecisionTime() {
+        CreditRequest accepted = request(CreditRequestStatus.ACCEPTED,
+                "2026-05-10T10:00:00Z", "2026-05-10T12:00:00Z");
+        CreditRequest rejected = request(CreditRequestStatus.REJECTED,
+                "2026-05-11T10:00:00Z", "2026-05-11T14:00:00Z");
+        CreditRequest pending = request(CreditRequestStatus.PENDING, "2026-05-12T10:00:00Z", null);
+        when(repository.findAllByOrderBySubmittedAtDesc()).thenReturn(List.of(accepted, rejected, pending));
+
+        var dashboard = service.dashboard(LocalDate.parse("2026-05-10"), LocalDate.parse("2026-05-11"));
+
+        assertEquals(1, dashboard.accepted());
+        assertEquals(1, dashboard.rejected());
+        assertEquals(0, dashboard.pending());
+        assertEquals(3.0, dashboard.averageDecisionHours());
+    }
+
+    private CreditRequest request(CreditRequestStatus status, String submittedAt, String decidedAt) {
+        CreditRequest request = new CreditRequest();
+        request.setStatus(status);
+        request.setSubmittedAt(Instant.parse(submittedAt));
+        request.setDecidedAt(decidedAt == null ? null : Instant.parse(decidedAt));
+        return request;
     }
 }

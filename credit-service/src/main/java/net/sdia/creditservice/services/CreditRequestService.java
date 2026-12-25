@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,6 +42,22 @@ public class CreditRequestService {
 
     public List<CreditRequest> getAllRequests() {
         return repository.findAllByOrderBySubmittedAtDesc();
+    }
+
+    public CreditDashboard dashboard(LocalDate from, LocalDate to) {
+        var requests = repository.findAllByOrderBySubmittedAtDesc().stream()
+                .filter(request -> from == null || !request.getSubmittedAt().isBefore(from.atStartOfDay(ZoneOffset.UTC).toInstant()))
+                .filter(request -> to == null || request.getSubmittedAt().isBefore(to.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()))
+                .toList();
+        var decided = requests.stream().filter(request -> request.getDecidedAt() != null).toList();
+        double averageHours = decided.isEmpty() ? 0 : decided.stream()
+                .mapToLong(request -> Duration.between(request.getSubmittedAt(), request.getDecidedAt()).toMillis())
+                .average().orElse(0) / 3_600_000.0;
+        return new CreditDashboard(
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.PENDING).count(),
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.ACCEPTED).count(),
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.REJECTED).count(),
+                averageHours);
     }
 
     public CreditRequest decide(Long id, CreditRequestStatus status, String reason) {

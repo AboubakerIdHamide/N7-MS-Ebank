@@ -1,0 +1,81 @@
+<section class="dashboard-page">
+  <header class="mb-4">
+    <h1 class="h3 mb-1">Credit requests dashboard</h1>
+    <p class="text-secondary mb-0">Review client requests and track decisions.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5">Submission period</h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" for="fromDate">From</label>
+          <input id="fromDate" name="fromDate" class="form-control" type="date" [(ngModel)]="fromDate">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="toDate">To</label>
+          <input id="toDate" name="toDate" class="form-control" type="date" [(ngModel)]="toDate">
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary me-2" type="button" (click)="load()">Apply period</button>
+          <button class="btn btn-outline-secondary" type="button" (click)="fromDate = ''; toDate = ''; load()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (loading) {
+    <p class="text-secondary">Loading dashboard…</p>
+  } @else if (dashboard) {
+    <section class="row g-3 mb-4" aria-label="Credit request totals">
+      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Pending</div><div class="display-6">{{ dashboard.pending }}</div></div></article></div>
+      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Accepted</div><div class="display-6">{{ dashboard.accepted }}</div></div></article></div>
+      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Rejected</div><div class="display-6">{{ dashboard.rejected }}</div></div></article></div>
+      <div class="col-sm-6 col-xl-3"><article class="card metric-card"><div class="card-body"><div class="text-secondary">Average decision time</div><div class="display-6">{{ dashboard.averageDecisionHours | number:'1.1-1' }} <small class="fs-6">hours</small></div></div></article></div>
+    </section>
+  }
+
+  <section class="card">
+    <div class="card-body">
+      <h2 class="h5">All credit requests</h2>
+      @if (requests.length === 0 && !loading) {
+        <p class="text-secondary mb-0">No credit requests have been submitted.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Reference</th><th>Client</th><th>Amount</th><th>Duration</th><th>Submitted</th><th>Status / decision</th></tr></thead>
+            <tbody>
+              @for (request of requests; track request.id) {
+                <tr>
+                  <td>{{ request.reference }}</td>
+                  <td>{{ request.customerId }}</td>
+                  <td>{{ request.amount }}</td>
+                  <td>{{ request.durationMonths }} months</td>
+                  <td>{{ request.submittedAt | date:'medium' }}</td>
+                  <td>
+                    @if (request.status === 'PENDING') {
+                      <label class="visually-hidden" [for]="'reason-' + request.id">Decision reason</label>
+                      <input class="form-control form-control-sm mb-2" [id]="'reason-' + request.id" type="text"
+                        placeholder="Decision reason" [(ngModel)]="reasons[request.id]">
+                      <button class="btn btn-sm btn-success me-2" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null"
+                        (click)="decide(request, 'ACCEPTED')">Accept</button>
+                      <button class="btn btn-sm btn-danger" type="button" [disabled]="!reasons[request.id]?.trim() || submittingId !== null"
+                        (click)="decide(request, 'REJECTED')">Reject</button>
+                    } @else {
+                      <span class="badge" [class.text-bg-success]="request.status === 'ACCEPTED'" [class.text-bg-danger]="request.status === 'REJECTED'">{{ request.status }}</span>
+                      <div class="small mt-1">{{ request.decisionReason }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+</section>

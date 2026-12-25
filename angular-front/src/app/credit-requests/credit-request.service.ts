@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreditRequest } from '../model/credit-request.model';
+import { CreditDashboard, CreditRequest, CreditRequestStatus } from '../model/credit-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class CreditRequestService {
@@ -14,5 +14,16 @@ export class CreditRequestService {
 
   createRequest(amount: number, durationMonths: number): Observable<CreditRequest> {
     return this.http.post<CreditRequest>(this.endpoint, { amount, durationMonths });
+  }
+
+  getDashboard(from?: string, to?: string): Observable<CreditDashboard> {
+    const params: Record<string, string> = {};
+    if (from) params['from'] = from;
+    if (to) params['to'] = to;
+    return this.http.get<CreditDashboard>(`${this.endpoint}/dashboard`, { params });
+  }
+
+  decide(id: number, status: Extract<CreditRequestStatus, 'ACCEPTED' | 'REJECTED'>, reason: string): Observable<CreditRequest> {
+    return this.http.post<CreditRequest>(`${this.endpoint}/${id}/decision`, { status, reason });
   }
 }

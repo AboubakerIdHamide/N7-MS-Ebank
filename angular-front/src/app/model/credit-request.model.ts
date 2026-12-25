@@ -11,3 +11,10 @@ export interface CreditRequest {
   submittedAt: string;
   decidedAt?: string;
 }
+
+export interface CreditDashboard {
+  pending: number;
+  accepted: number;
+  rejected: number;
+  averageDecisionHours: number;
+}

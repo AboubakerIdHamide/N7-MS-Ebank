@@ -4,6 +4,7 @@ import net.sdia.creditservice.entities.CreditRequest;
 import net.sdia.creditservice.entities.CreditRequestStatus;
 import net.sdia.creditservice.services.CreditRequestService;
 import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -31,6 +33,17 @@ public class CreditRequestRestController {
             return service.getAllRequests();
         }
         return service.getRequestsForCustomer(customerId(jwt));
+    }
+
+    @GetMapping("/dashboard")
+    @PreAuthorize("hasAuthority('ADVISER')")
+    public net.sdia.creditservice.services.CreditDashboard dashboard(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "From date must not be after to date");
+        }
+        return service.dashboard(from, to);
     }
 
     @PostMapping

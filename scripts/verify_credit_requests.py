@@ -33,8 +33,10 @@ def token(username):
 
 
 if __name__ == '__main__':
-    assert request(SERVICE_BASE)[0] == 401, 'Anonymous service requests must be rejected'
-    assert request(BASE)[0] == 401, 'Anonymous Gateway requests must be rejected'
+    service_anonymous = request(SERVICE_BASE)[0]
+    assert service_anonymous == 401, f'Anonymous service requests must be rejected, got {service_anonymous}'
+    gateway_anonymous = request(BASE)[0]
+    assert gateway_anonymous == 401, f'Anonymous Gateway requests must be rejected, got {gateway_anonymous}'
     preflight = urllib.request.Request(BASE, method='OPTIONS', headers={
         'Origin': 'http://localhost:4200', 'Access-Control-Request-Method': 'POST',
         'Access-Control-Request-Headers': 'authorization,content-type'
@@ -61,4 +63,14 @@ if __name__ == '__main__':
     assert decided['decisionReason'] == 'Eligible' and decided['decidedAt']
     assert request(decision_url, adviser, {'status': 'REJECTED', 'reason': 'Changed'})[0] == 409
     assert request(BASE, client1, {'amount': 0, 'durationMonths': 12})[0] == 400
-    print('PASS: client submission, reference/status, own-request filtering, adviser decision, denial and validation')
+    assert request(BASE + '/dashboard', client1)[0] == 403
+    submitted_day = created['submittedAt'][:10]
+    status, dashboard = request(BASE + f'/dashboard?from={submitted_day}&to={submitted_day}', adviser)
+    assert status == 200 and dashboard['accepted'] >= 1, ('Dashboard metrics', status)
+    assert dashboard['averageDecisionHours'] >= 0
+    status, empty_dashboard = request(BASE + '/dashboard?from=1900-01-01&to=1900-01-01', adviser)
+    assert status == 200 and empty_dashboard == {
+        'pending': 0, 'accepted': 0, 'rejected': 0, 'averageDecisionHours': 0
+    }
+    assert request(BASE + '/dashboard?from=2026-01-02&to=2026-01-01', adviser)[0] == 400
+    print('PASS: client submission, own-request filtering, adviser decisions, date-filtered dashboard and role denial')

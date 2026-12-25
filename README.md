@@ -106,6 +106,7 @@ With Keycloak and the four core services running, from the project root:
 
 ```bash
 python3 scripts/verify_security.py
+python3 scripts/verify_credit_requests.py
 ```
 
 The script uses local demo client `ebank-test` (password grant, for local checks
@@ -134,6 +135,7 @@ H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
 | Gateway customers | http://localhost:9999/customer-service/customers |
 | Credit requests | http://localhost:9999/credit-service/credit-requests |
 | Angular credit requests | http://localhost:4200/credits |
+| Adviser credit review | http://localhost:4200/adviser/credit-requests |
 | Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
 | Customer MCP | http://localhost:8056/mcp |
 | Account MCP | http://localhost:8057/mcp |
