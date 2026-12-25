@@ -5,43 +5,27 @@ For a short recorded walkthrough, see [DEMO_README.md](DEMO_README.md).
 Spring Boot 3.5 / Java 21, Eureka, Gateway, OpenFeign, JPA/H2, Spring AI/MCP,
 Angular 21, Keycloak and Groq. This extends the existing course project.
 
-## Step 1: run the secured existing application
+## Run the whole project with Docker Compose
 
-Requires Java 21, Node 22.12+ (or Node 24), Maven and Docker Compose.
-Run backend commands from this folder. Stop running JARs before rebuilding them.
-
-```bash
-./mvnw -B package
-docker compose up -d keycloak kafka
-```
-
-Compose reuses the Keycloak `26.8.1` image and refuses automatic pulls. If the
-image is missing on a fresh machine, run `docker compose pull keycloak` first;
-that image download can exceed 100 MB. The realm is imported on first startup
-and stored in the `keycloak-data` volume.
-
-Start each backend in a separate terminal, in this order:
+Requires Docker Engine and Docker Compose. From this folder, start the full
+stack with one command:
 
 ```bash
-java -jar discovery-service/target/discovery-service-0.0.1-SNAPSHOT.jar
-java -jar customer-service/target/customer-service-0.0.1-SNAPSHOT.jar
-java -jar ebank-service/target/ebank-service-0.0.1-SNAPSHOT.jar
-java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
-java -jar credit-service/target/credit-service-0.0.1-SNAPSHOT.jar
-java -jar notification-service/target/notification-service-0.0.1-SNAPSHOT.jar
+docker compose up --build -d
 ```
 
-Wait for startup and Eureka registration before opening Angular:
+Compose builds the Spring Boot services and Angular app, then starts them with
+Keycloak and Kafka. The first build needs Maven, Java and Node base images and
+Maven/npm dependencies; total image/dependency downloads exceed 100 MB. It
+loads `.env.local` into the bot container when that file exists. Keep that file
+local; it is ignored by Git and excluded from Docker build contexts.
 
-```bash
-cd angular-front
-npm ci
-npm run build
-npm start
-```
-
-After the first install, only `npm start` is needed. Open
-[Angular](http://localhost:4200) and sign in through Keycloak.
+Check startup with `docker compose ps` and service output with
+`docker compose logs -f`. Open [Angular](http://localhost:4200) once the
+services are up. Stop the stack and preserve its demo data with
+`docker compose stop`; `docker compose down` also preserves named volumes.
+Do not use `docker compose down -v` unless you intend to erase Keycloak and
+Kafka data.
 
 | Login | Password | Demo identity and role | Account screen |
 | --- | --- | --- | --- |
@@ -83,12 +67,7 @@ needed. The model supports tool calling; Groq's free plan has rate limits.
 See [compatibility](https://console.groq.com/docs/openai) and
 [limits](https://console.groq.com/docs/rate-limits).
 
-From the project root, with Keycloak and the core services running:
-
-```bash
-java -jar ebankbot/target/ebankbot-0.0.1-SNAPSHOT.jar
-```
-
+Compose starts the bot with the other services when `.env.local` is present.
 Use Angular's Bot page as `adviser`. Try “List the customers” and “List bank
 accounts”. The model selects MCP tools, which Spring AI executes against the
 local services; only prompts and returned tool data go to Groq. Use fictional data.
@@ -112,7 +91,7 @@ Chat memory is separate for each authenticated web subject. MCP calls use the de
 
 ## Verify security
 
-With Keycloak and the four core services running, from the project root:
+With the Compose stack running, from the project root:
 
 ```bash
 python3 scripts/verify_security.py
@@ -188,19 +167,19 @@ H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
 | Client notifications | http://localhost:4200/notifications |
 | Adviser credit review | http://localhost:4200/adviser/credit-requests |
 | Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
-| Customer MCP | http://localhost:8056/mcp |
-| Account MCP | http://localhost:8057/mcp |
+| Customer MCP | http://localhost:9999/customer-service/mcp |
+| Account MCP | http://localhost:9999/ebank-service/mcp |
 | Notification API | http://localhost:9999/notification-service/notifications |
 
 REST routes require a user bearer token; MCP routes require the service role.
 Keep using `localhost:4200`, the origin configured in Keycloak and Gateway CORS.
-Only health/info actuator endpoints are exposed. Core services register with
-`localhost` so Wi-Fi/mobile address changes do not affect local discovery.
+Only health/info actuator endpoints are exposed. Inside Compose, services use
+their service names; the browser uses the published `localhost` ports.
 
 ## Final submission check
 
-Before submitting the GitHub repository, run `./mvnw -B package`,
+Before submitting the GitHub repository, run `docker compose up --build -d`,
 `python3 scripts/verify_security.py`, `python3 scripts/verify_credit_requests.py`,
-and `cd angular-front && npm run build`. Keep `.env.local` out of Git; Telegram
-requires the bot token and its link/confirmation flow, while the Kafka and REST
-checks run locally without a Telegram bot token.
+and `docker compose ps`. Keep `.env.local` out of Git; Telegram requires the
+bot token and its link/confirmation flow, while Kafka and REST checks run
+without a Telegram bot token.

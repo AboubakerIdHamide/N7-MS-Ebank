@@ -1,35 +1,183 @@
 services:
   kafka:
     image: apache/kafka:4.4.0
-    pull_policy: never
-    container_name: ms-ebank-kafka
     ports:
-      - "127.0.0.1:9092:9092"
+      - "127.0.0.1:9092:9094"
     environment:
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     volumes:
       - kafka-data:/var/lib/kafka/data
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.1
-    pull_policy: never
     command: start-dev --import-realm
+    environment:
+      KC_HOSTNAME: http://localhost:8080
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
       - ./keycloak/themes:/opt/keycloak/themes:ro
       - keycloak-data:/opt/keycloak/data
+    restart: unless-stopped
+
+  discovery-service:
+    image: ms-ebank-discovery:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: discovery-service
+    ports:
+      - "127.0.0.1:8761:8761"
+    restart: unless-stopped
+
+  customer-service:
+    image: ms-ebank-customer:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: customer-service
+    depends_on:
+      - discovery-service
+      - keycloak
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: customer-service
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+    restart: unless-stopped
+
+  ebank-service:
+    image: ms-ebank-account:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: ebank-service
+    depends_on:
+      - discovery-service
+      - customer-service
+      - keycloak
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: ebank-service
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+    restart: unless-stopped
+
+  credit-service:
+    image: ms-ebank-credit:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: credit-service
+    depends_on:
+      - discovery-service
+      - keycloak
+      - kafka
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: credit-service
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    restart: unless-stopped
+
+  notification-service:
+    image: ms-ebank-notification:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: notification-service
+    depends_on:
+      - discovery-service
+      - keycloak
+      - kafka
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: notification-service
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    restart: unless-stopped
+
+  ebankbot:
+    image: ms-ebank-bot:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: ebankbot
+    env_file:
+      - path: .env.local
+        required: false
+    depends_on:
+      - discovery-service
+      - customer-service
+      - ebank-service
+      - credit-service
+      - keycloak
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: ebankbot
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/token
+      CUSTOMER_MCP_URL: http://customer-service:8056/mcp
+      ACCOUNT_MCP_URL: http://ebank-service:8057/mcp
+      CREDIT_MCP_URL: http://credit-service:8059/mcp
+    restart: unless-stopped
+
+  gateway-service:
+    image: ms-ebank-gateway:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        MODULE: gateway-service
+    depends_on:
+      - discovery-service
+      - customer-service
+      - ebank-service
+      - credit-service
+      - notification-service
+      - ebankbot
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOST: gateway-service
+      EBANK_SERVICE_URL: http://ebank-service:8057
+      CUSTOMER_SERVICE_URL: http://customer-service:8056
+      EBANKBOT_SERVICE_URL: http://ebankbot:8058
+      CREDIT_SERVICE_URL: http://credit-service:8059
+      NOTIFICATION_SERVICE_URL: http://notification-service:8060
+    ports:
+      - "127.0.0.1:9999:9999"
+    restart: unless-stopped
+
+  angular-front:
+    image: ms-ebank-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - gateway-service
+      - keycloak
+    ports:
+      - "127.0.0.1:4200:80"
+    restart: unless-stopped
+
 volumes:
   keycloak-data:
   kafka-data:

@@ -7,7 +7,7 @@ import urllib.request
 
 
 BASE = 'http://localhost:9999/credit-service/credit-requests'
-SERVICE_BASE = 'http://localhost:8059/credit-requests'
+SERVICE_BASE = 'http://localhost:9999/credit-service/credit-requests'
 NOTIFICATION_BASE = 'http://localhost:9999/notification-service/notifications'
 
 
@@ -52,7 +52,7 @@ def mcp_call(token_value, payload, session_id=None):
     }
     if session_id:
         headers['Mcp-Session-Id'] = session_id
-    request = urllib.request.Request('http://localhost:8059/mcp', data=json.dumps(payload).encode(), headers=headers)
+    request = urllib.request.Request('http://localhost:9999/credit-service/mcp', data=json.dumps(payload).encode(), headers=headers)
     with urllib.request.urlopen(request, timeout=15) as response:
         body = response.read().decode()
         session_id = response.headers.get('Mcp-Session-Id', session_id)
@@ -87,7 +87,7 @@ if __name__ == '__main__':
         link = replacement_link
         assert request(BASE + '/telegram-link', adviser, {})[0] == 403
     mcp_token = service_token()
-    assert request('http://localhost:8059/mcp')[0] == 401
+    assert request('http://localhost:9999/credit-service/mcp')[0] == 401
     init, session = mcp_call(mcp_token, {
         'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
         'params': {'protocolVersion': '2025-06-18', 'capabilities': {}, 'clientInfo': {'name': 'credit-check', 'version': '1'}}
