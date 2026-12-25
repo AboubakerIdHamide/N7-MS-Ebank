@@ -1,88 +1,147 @@
-# Bank microservices lesson
+# E-Bank microservices
 
-The project follows the course videos: customer and account services, Eureka discovery, a Spring Cloud Gateway, and an `ebankbot` that connects Spring AI to the services through MCP.
+Spring Boot 3.5 / Java 21, Eureka, Gateway, OpenFeign, JPA/H2, Spring AI/MCP,
+Angular 21, Keycloak and Groq. This extends the existing course project.
 
-## Run
+## Step 1: run the secured existing application
 
-Start these from the project root in this order, each in a separate terminal:
-
-```bash
-./mvnw -pl discovery-service spring-boot:run
-./mvnw -pl customer-service spring-boot:run
-./mvnw -pl ebank-service spring-boot:run
-./mvnw -pl gateway-service spring-boot:run
-./mvnw -pl ebankbot spring-boot:run
-```
-
-The chatbot module runs on port `8058`. Set `OPENAI_API_KEY`, `DISCORD_TOKEN`, and `TELEGRAM_BOT_TOKEN` before starting it; the bot integrations need credentials from their respective platforms.
-
-## Milestone 1: core backend smoke test
-
-Requires Java 21. Build all backend modules from this folder:
+Requires Java 21, Node 22.12+ (or Node 24), Maven and Docker Compose.
+Run backend commands from this folder. Stop running JARs before rebuilding them.
 
 ```bash
 ./mvnw -B package
+docker compose up -d keycloak
 ```
 
-For this first check, start only the first four services above. Leave `ebankbot`
-stopped: testing customer/account APIs does not require AI or bot credentials.
-Wait until each service reports that it has started, then check:
+Compose reuses the Keycloak `26.8.1` image and refuses automatic pulls. If the
+image is missing on a fresh machine, run `docker compose pull keycloak` first;
+that image download can exceed 100 MB. The realm is imported on first startup
+and stored in the `keycloak-data` volume.
+
+Start each backend in a separate terminal, in this order:
 
 ```bash
-curl -fsS http://localhost:8761/actuator/health
-curl -fsS http://localhost:8056/customers
-curl -fsS http://localhost:8057/accounts
-curl -fsS http://localhost:9999/customer-service/customers
-curl -fsS http://localhost:9999/ebank-service/accounts
+java -jar discovery-service/target/discovery-service-0.0.1-SNAPSHOT.jar
+java -jar customer-service/target/customer-service-0.0.1-SNAPSHOT.jar
+java -jar ebank-service/target/ebank-service-0.0.1-SNAPSHOT.jar
+java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
 ```
 
-Expected on a fresh start: Eureka health is `UP`, there are three customers and
-six accounts, and account responses include a `customer` with the matching ID,
-name and email. The Gateway lists should match the direct service lists.
-Check the Eureka dashboard for `CUSTOMER-SERVICE`, `EBANK-SERVICE` and
-`GATEWAY-SERVICE` with status `UP`. Discovery can take a little time to propagate
-after startup; retry the Gateway checks once the services are registered.
-
-The account service resolves `customer-service` through Eureka and calls it using
-Feign. Gateway removes the lowercase service-name prefix before forwarding the
-request. H2 is in memory: restarting the business services resets their data and
-generates new account IDs and balances. Stop each process with Ctrl+C.
-
-Verified on 2026-12-24: backend packaging and the five HTTP checks above passed.
-There are currently no automated test sources; packaging alone is not a runtime
-test. Angular, AI/MCP conversations and Telegram are separate upcoming checks.
-
-## Milestone 2: Angular account list
-
-With the four core services running, open another terminal in `angular-front`:
+Wait for startup and Eureka registration before opening Angular:
 
 ```bash
+cd angular-front
 npm ci
 npm run build
 npm start
 ```
 
-After dependencies are installed, subsequent starts only need `npm start`.
-Open `http://localhost:4200/accounts`: the table should show six seeded accounts.
-The request uses `/ebank-service/accounts`, matching Gateway's lowercase discovery
-routes. Gateway allows the Angular origin `http://localhost:4200` through its
-reactive CORS filter. `@angular/forms` supplies the existing chat form's
-`FormsModule` and `ngModel`; chat responses are tested in the next milestone.
+After the first install, only `npm start` is needed. Open
+[Angular](http://localhost:4200) and sign in through Keycloak.
 
-If you switch networks while the services are running, restart all four backend
-services so Eureka does not retain their old network addresses. For a local-only
-demo, the packaged JARs can be started with `--eureka.instance.hostname=localhost`.
+| Demo account | Password | Role | Account screen |
+| --- | --- | --- | --- |
+| client1 | demo123! | CLIENT | Its two accounts, customer 1 |
+| client2 | demo123! | CLIENT | Its two accounts, customer 2 |
+| adviser | demo123! | ADVISER | All six accounts; Bot navigation |
 
-Verified on 2026-12-24: Angular builds, Gateway returns HTTP 200 with the Angular
-CORS origin, and the browser renders all six seeded account rows.
+These are local demonstration identities and credentials, defined in
+[keycloak/ebank-realm.json](keycloak/ebank-realm.json). The browser uses public
+client `ebank-angular` with authorization code + PKCE. Its token stays in memory.
+Logout returns to the login page. A client opening `/bot` gets the forbidden page.
+The adviser-only chatbot currently exposes the course's broad banking tools;
+client credit tools and authenticated Telegram identity linking belong to step 3.
 
-## Review endpoints
+## Groq chatbot and Telegram
 
-- Eureka dashboard: `http://localhost:8761`
-- Customer service: `http://localhost:8056/customers` — [CustomerRestController.java](customer-service/src/main/java/net/sdia/customerservice/web/CustomerRestController.java)
-- Account service: `http://localhost:8057/accounts` — [BankAccountRestController.java](ebank-service/src/main/java/net/sdia/ebankservice/web/BankAccountRestController.java)
-- Gateway: `http://localhost:9999/customer-service/customers` and `http://localhost:9999/ebank-service/accounts`
-- Chatbot: `http://localhost:8058/chat?query=List%20the%20customers` — [EbankAIAgent.java](ebankbot/src/main/java/net/sdia/app/ebankbot/agents/EbankAIAgent.java) and [EbankChatbotController.java](ebankbot/src/main/java/net/sdia/app/ebankbot/controllers/EbankChatbotController.java)
-- Swagger UI: `http://localhost:8056/swagger-ui/index.html` and `http://localhost:8057/swagger-ui/index.html`
+1. Create a Groq key at <https://console.groq.com/keys>.
+2. In Telegram, use the official `@BotFather`, send `/newbot`, choose a name and
+   username, and save its token.
+3. Copy `.env.local.example` to `.env.local` and fill the keys there. Keep it local:
+   `.env.local` is ignored by Git. Existing `.env.local` files must not be overwritten.
 
-Key concepts: service discovery, gateway routing, OpenFeign, circuit breakers, MCP tool exposure and discovery, chat memory, and chat clients. MCP tools are annotated in [CustomerService.java](customer-service/src/main/java/net/sdia/customerservice/services/CustomerService.java) and [EBankService.java](ebank-service/src/main/java/net/sdia/ebankservice/services/EBankService.java).
+```properties
+GROQ_API_KEY=your_key
+GROQ_MODEL=openai/gpt-oss-20b
+TELEGRAM_BOT_TOKEN=your_token
+TELEGRAM_BOT_USERNAME=your_username_without_at
+TELEGRAM_ENABLED=true
+TELEGRAM_ALLOWED_USER_ID=0
+```
+
+Groq provides an OpenAI-compatible endpoint, so the existing Spring AI OpenAI
+adapter is reused with `https://api.groq.com/openai`. No OpenAI account/key is
+needed. The model supports tool calling; Groq's free plan has rate limits.
+See [compatibility](https://console.groq.com/docs/openai) and
+[limits](https://console.groq.com/docs/rate-limits).
+
+From the project root, with Keycloak and the core services running:
+
+```bash
+java -jar ebankbot/target/ebankbot-0.0.1-SNAPSHOT.jar
+```
+
+Use Angular's Bot page as `adviser`. Try “List the customers” and “List bank
+accounts”. The model selects MCP tools, which Spring AI executes against the
+local services; only prompts and returned tool data go to Groq. Use fictional data.
+
+Telegram is optional (`TELEGRAM_ENABLED=false` by default). With it enabled,
+send `/start` in a private chat to your bot. Its restricted-access reply contains
+your numeric Telegram user ID. Put that value in `TELEGRAM_ALLOWED_USER_ID` and
+restart only `ebankbot`. Now try “List the customers”. Group chats and other user
+IDs cannot invoke banking tools. This allowlist is for the step 1 demo, not the
+final authenticated client-account association required for credit submission.
+Discord stays disabled by default; its optional `discord` profile also requires
+explicitly enabling its auto-configurations, a token and a private-user allowlist.
+
+Chat memory is separate for each authenticated web subject and each Telegram or
+Discord user. MCP calls use the dedicated `ebankbot-service` OAuth client,
+`MCP_SERVICE` role and automatic service-token renewal. The fixture secret
+`local-demo-bot-secret` can be overridden with `MCP_CLIENT_SECRET`.
+
+## Verify security
+
+With Keycloak and the four core services running, from the project root:
+
+```bash
+python3 scripts/verify_security.py
+```
+
+The script uses local demo client `ebank-test` (password grant, for local checks
+only) to get real signed tokens. It verifies:
+
+- Anonymous and invalid-token access returns 401.
+- Clients see only their own accounts; cross-client access and writes return 403.
+- Advisers can list all accounts and customers.
+- Feign forwards the user token when loading customer details.
+- Gateway forwards authenticated requests and allows Angular's CORS preflight.
+- MCP rejects clients/anonymous callers; the service account can initialize both
+  MCP servers and discover their three tools.
+
+To check manually: log in as client1, confirm two rows and no Bot link, try `/bot`,
+log out, then log in as adviser and confirm six rows and the Bot link. Creating
+new customer/account rows changes the initial count checks; restart those two
+H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
+
+## Local endpoints
+
+| Component | URL |
+| --- | --- |
+| Keycloak realm | http://localhost:8080/realms/ebank |
+| Eureka | http://localhost:8761 |
+| Gateway accounts | http://localhost:9999/ebank-service/accounts |
+| Gateway customers | http://localhost:9999/customer-service/customers |
+| Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
+| Customer MCP | http://localhost:8056/mcp |
+| Account MCP | http://localhost:8057/mcp |
+
+REST routes require a user bearer token; MCP routes require the service role.
+Keep using `localhost:4200`, the origin configured in Keycloak and Gateway CORS.
+Only health/info actuator endpoints are exposed. Core services register with
+`localhost` so Wi-Fi/mobile address changes do not affect local discovery.
+
+## Remaining assignment stages
+
+Step 2 adds the credit microservice, client/adviser workflows and dashboard.
+Step 3 adds authenticated Telegram linking/confirmation, Kafka events,
+notifications, the Telegram status extension and the final demonstration.

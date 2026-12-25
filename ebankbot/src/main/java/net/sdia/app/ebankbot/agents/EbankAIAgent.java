@@ -19,10 +19,10 @@ public class EbankAIAgent {
                 .build();
     }
 
-    public String chat(String query) {
+    public String chat(String query, String conversationId) {
         return chatClient.prompt()
                 .user(query)
-                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, "ebankbot"))
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
                 .content();
     }

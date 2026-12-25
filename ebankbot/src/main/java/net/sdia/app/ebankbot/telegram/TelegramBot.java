@@ -11,6 +11,7 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.api.key}")
@@ -18,6 +19,9 @@ public class TelegramBot extends TelegramLongPollingBot {
 
     @Value("${telegram.bot.username:ebankbot}")
     private String telegramBotUsername;
+
+    @Value("${telegram.allowed-user-id:0}")
+    private long allowedUserId;
 
     private final EbankAIAgent aiAgent;
 
@@ -49,7 +53,13 @@ public class TelegramBot extends TelegramLongPollingBot {
     public void onUpdateReceived(Update update) {
         if (update.hasMessage() && update.getMessage().hasText()) {
             String query = update.getMessage().getText();
-            String response = aiAgent.chat(query);
+            long userId = update.getMessage().getFrom().getId();
+            String response;
+            if (!update.getMessage().getChat().isUserChat() || userId != allowedUserId) {
+                response = "Demo access is restricted. Your Telegram user ID is " + userId;
+            } else {
+                response = aiAgent.chat(query, "telegram:" + userId);
+            }
 
             SendMessage sendMessage = new SendMessage();
             sendMessage.setChatId(update.getMessage().getChatId().toString());

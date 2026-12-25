@@ -13,8 +13,9 @@ public class EbankChatbotController {
         this.ebankAIAgent = ebankAIAgent;
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('ADVISER')")
     @GetMapping("/chat")
-    public String chat(@RequestParam(defaultValue = "Bonjour") String query) {
-        return ebankAIAgent.chat(query);
+    public String chat(@RequestParam(defaultValue = "Bonjour") String query, java.security.Principal principal) {
+        return ebankAIAgent.chat(query, "web:" + principal.getName());
     }
 }
