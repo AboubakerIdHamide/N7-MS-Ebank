@@ -25,6 +25,7 @@ java -jar discovery-service/target/discovery-service-0.0.1-SNAPSHOT.jar
 java -jar customer-service/target/customer-service-0.0.1-SNAPSHOT.jar
 java -jar ebank-service/target/ebank-service-0.0.1-SNAPSHOT.jar
 java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
+java -jar credit-service/target/credit-service-0.0.1-SNAPSHOT.jar
 ```
 
 Wait for startup and Eureka registration before opening Angular:
@@ -131,6 +132,7 @@ H2 services to restore the fixture. H2 is in-memory and reseeds at restart.
 | Eureka | http://localhost:8761 |
 | Gateway accounts | http://localhost:9999/ebank-service/accounts |
 | Gateway customers | http://localhost:9999/customer-service/customers |
+| Credit requests | http://localhost:9999/credit-service/credit-requests |
 | Gateway chat | http://localhost:9999/ebankbot/chat?query=Hello |
 | Customer MCP | http://localhost:8056/mcp |
 | Account MCP | http://localhost:8057/mcp |

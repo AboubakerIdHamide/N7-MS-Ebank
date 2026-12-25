@@ -20,6 +20,7 @@
 		<module>gateway-service</module>
 		<module>discovery-service</module>
 		<module>ebankbot</module>
+		<module>credit-service</module>
 	</modules>
 	<properties>
 		<java.version>21</java.version>
