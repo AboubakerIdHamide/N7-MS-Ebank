@@ -9,7 +9,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 
 import java.util.Date;
-import java.util.UUID;
+import java.time.Instant;
+import java.util.List;
 
 @SpringBootApplication
 @EnableFeignClients
@@ -21,14 +22,18 @@ public class EBankServiceApplication {
     @Bean
     CommandLineRunner initAccounts(BankAccountRepository bankAccountRepository) {
         return args -> {
-            for (long customerId = 1; customerId <= 3; customerId++) {
-                for (int i = 0; i < 2; i++) {
-                    String type = Math.random() < 0.5 ? "CURRENT_ACCOUNT" : "SAVING_ACCOUNT";
-                    double balance = 1_000 + Math.random() * 60_000;
-                    bankAccountRepository.save(new BankAccount(
-                            UUID.randomUUID().toString(), new Date(), balance, type, customerId, null));
-                }
-            }
+            List.of(
+                    account("ACC-1001", "2024-10-14T09:00:00Z", 42_750.50, "CURRENT_ACCOUNT", 1L),
+                    account("ACC-1002", "2025-03-21T09:00:00Z", 128_400.00, "SAVING_ACCOUNT", 1L),
+                    account("ACC-2001", "2024-12-02T09:00:00Z", 18_250.00, "CURRENT_ACCOUNT", 2L),
+                    account("ACC-2002", "2025-06-18T09:00:00Z", 74_900.80, "SAVING_ACCOUNT", 2L),
+                    account("ACC-3001", "2025-01-19T09:00:00Z", 11_600.00, "CURRENT_ACCOUNT", 3L),
+                    account("ACC-3002", "2025-02-07T09:00:00Z", 56_320.00, "SAVING_ACCOUNT", 3L)
+            ).forEach(bankAccountRepository::save);
         };
+    }
+
+    private static BankAccount account(String id, String openedAt, double balance, String type, Long customerId) {
+        return new BankAccount(id, Date.from(Instant.parse(openedAt)), balance, type, customerId, null);
     }
 }

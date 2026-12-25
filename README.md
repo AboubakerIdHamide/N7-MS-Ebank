@@ -41,15 +41,20 @@ npm start
 After the first install, only `npm start` is needed. Open
 [Angular](http://localhost:4200) and sign in through Keycloak.
 
-| Demo account | Password | Role | Account screen |
+| Login | Password | Demo identity and role | Account screen |
 | --- | --- | --- | --- |
-| client1 | demo123! | CLIENT | Its two accounts, customer 1 |
-| client2 | demo123! | CLIENT | Its two accounts, customer 2 |
-| adviser | demo123! | ADVISER | All six accounts; Bot navigation |
+| `client1` | `demo123!` | Yasser El Amrani, CLIENT | ACC-1001 and ACC-1002 |
+| `client2` | `demo123!` | Imane Benali, CLIENT | ACC-2001 and ACC-2002 |
+| `adviser` | `demo123!` | Othman Admin, ADVISER | All six accounts and Bot navigation |
 
 These are local demonstration identities and credentials, defined in
-[keycloak/ebank-realm.json](keycloak/ebank-realm.json). The browser uses public
+[keycloak/ebank-realm.json](keycloak/ebank-realm.json). The client login names
+stay `client1` and `client2` because the credit fixtures map those users to
+customer IDs 1 and 2. The browser uses public
 client `ebank-angular` with authorization code + PKCE. Its token stays in memory.
+The Angular app and login screen use the Northstar visual theme. The matching
+Telegram avatar is [telegram-bot-avatar.svg](angular-front/public/telegram-bot-avatar.svg);
+apply it to the bot through BotFather's `/setuserpic` command.
 Logout returns to the login page. A client opening `/bot` gets the forbidden page.
 The adviser-only Angular chatbot exposes the course banking tools. Clients use
 the separate Credit requests screen to submit and track their own requests.
@@ -94,6 +99,8 @@ send `CONFIRM` after reviewing the summary. `CANCEL` or an interrupted draft
 does not create a request. Only the linked private Telegram user can use this
 flow. The bot uses MCP tools protected by the `MCP_SERVICE` role; it does not
 expose the adviser banking tools to linked clients.
+Send `/status` in the private chat to list your own request references, current
+statuses, channels, and decision reasons. This is the selected project extension.
 Discord stays disabled by default; its optional `discord` profile also requires
 explicitly enabling its auto-configurations, a token and a private-user allowlist.
 
@@ -121,6 +128,8 @@ only) to get real signed tokens. It verifies:
 - Credit API verifies client ownership, adviser decisions and dashboard filters.
 - Credit MCP rejects anonymous callers; the service account links Telegram and
   submits a confirmed credit request for the linked client.
+- The Telegram `/status` extension lists requests for the identity resolved from
+  the linked Telegram user; the chat cannot provide another customer's ID.
 - Credit requests publish keyed Kafka events; notification-service stores only
   decision events and returns each client's own notifications.
 - Replayed decision events are ignored by event ID (unit checked in
@@ -130,6 +139,34 @@ only) to get real signed tokens. It verifies:
 it links a Telegram identity through MCP, submits requests through MCP and REST,
 has the adviser decide them, then polls the notification API through Gateway.
 It also checks notification ownership and adviser access denial.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  client[Client Angular] -->|OIDC login| kc[Keycloak]
+  client -->|Bearer token| gw[API Gateway]
+  adviser[Adviser Angular] -->|Bearer token| gw
+  telegram[Private Telegram chat] --> bot[Telegram bot]
+  bot -->|MCP with service token| credit[Credit service]
+  gw --> credit
+  gw --> notify[Notification service]
+  credit -->|JPA| cdb[(Credit H2 database)]
+  credit -->|keyed credit events| kafka[(Kafka: credit-events)]
+  kafka -->|decision events| notify
+  notify -->|JPA| ndb[(Notification H2 database)]
+  client -->|own notifications| gw
+```
+
+The app mark is [northstar-mark.svg](angular-front/public/northstar-mark.svg).
+
+The customer and account services seed stable demo records at startup. Yasser's
+current account is `ACC-1001` (42,750.50) and savings account is `ACC-1002`
+(128,400.00); Imane and Salma each have one current and one savings account.
+Account IDs, dates and balances are fixed in
+`ebank-service/src/main/java/net/sdia/ebankservice/EBankServiceApplication.java`.
+Customer names are seeded in
+`customer-service/src/main/java/net/sdia/customerservice/CustomerServiceApplication.java`.
 
 To check manually: log in as client1, confirm two rows and no Bot link, try `/bot`,
 log out, then log in as adviser and confirm six rows and the Bot link. Creating

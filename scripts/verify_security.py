@@ -32,6 +32,10 @@ if __name__ == '__main__':
     status, mine = request('http://localhost:8057/accounts', client1)
     assert status == 200 and len(mine) == 2 and all(a['customerId'] == 1 for a in mine)
     assert all(a['customer']['id'] == 1 for a in mine), 'Feign must forward the user token'
+    assert all(a['customer']['name'] == 'Yasser El Amrani' for a in mine), mine
+    assert {a['id']: a['balance'] for a in mine} == {
+        'ACC-1001': 42750.5, 'ACC-1002': 128400.0
+    }, mine
     status, via_gateway = request('http://localhost:9999/ebank-service/accounts', client1, headers={'Origin': 'http://localhost:4200'})
     assert status == 200 and len(via_gateway) == 2, ('Gateway', status)
     preflight = urllib.request.Request('http://localhost:9999/ebank-service/accounts', method='OPTIONS', headers={'Origin':'http://localhost:4200','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'})

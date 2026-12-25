@@ -16,9 +16,9 @@ public class CustomerServiceApplication {
     @Bean
     CommandLineRunner initCustomers(CustomerRepository customerRepository) {
         return args -> {
-            customerRepository.save(new Customer(null, "Mohamed", "mohamed@gmail.com"));
-            customerRepository.save(new Customer(null, "Imane", "imane@gmail.com"));
-            customerRepository.save(new Customer(null, "Yassine", "yassine@gmail.com"));
+            customerRepository.save(new Customer(null, "Yasser El Amrani", "yasser@example.test"));
+            customerRepository.save(new Customer(null, "Imane Benali", "imane@example.test"));
+            customerRepository.save(new Customer(null, "Salma Idrissi", "salma@example.test"));
         };
     }
 }
