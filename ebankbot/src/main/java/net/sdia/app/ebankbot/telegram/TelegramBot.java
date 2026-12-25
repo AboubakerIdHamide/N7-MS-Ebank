@@ -1,7 +1,6 @@
 package net.sdia.app.ebankbot.telegram;
 
 import jakarta.annotation.PostConstruct;
-import net.sdia.app.ebankbot.agents.EbankAIAgent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -20,13 +19,10 @@ public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.bot.username:ebankbot}")
     private String telegramBotUsername;
 
-    @Value("${telegram.allowed-user-id:0}")
-    private long allowedUserId;
+    private final TelegramCreditFlow creditFlow;
 
-    private final EbankAIAgent aiAgent;
-
-    public TelegramBot(EbankAIAgent aiAgent) {
-        this.aiAgent = aiAgent;
+    public TelegramBot(TelegramCreditFlow creditFlow) {
+        this.creditFlow = creditFlow;
     }
 
     @PostConstruct
@@ -52,13 +48,21 @@ public class TelegramBot extends TelegramLongPollingBot {
     @Override
     public void onUpdateReceived(Update update) {
         if (update.hasMessage() && update.getMessage().hasText()) {
-            String query = update.getMessage().getText();
+            String query = update.getMessage().getText().trim();
             long userId = update.getMessage().getFrom().getId();
             String response;
-            if (!update.getMessage().getChat().isUserChat() || userId != allowedUserId) {
-                response = "Demo access is restricted. Your Telegram user ID is " + userId;
+            if (!update.getMessage().getChat().isUserChat()) {
+                response = "Use the E-Bank bot in a private chat.";
+            } else if (query.equalsIgnoreCase("/start") || query.equalsIgnoreCase("/help")) {
+                response = TelegramCreditFlow.linkInstruction() + " After linking, send /credit to start.";
+            } else if (query.toLowerCase().startsWith("/link ")) {
+                response = creditFlow.link(userId, query.substring(6).trim());
+            } else if (query.equalsIgnoreCase("/credit") || creditFlow.hasDraft(userId)) {
+                response = creditFlow.handle(userId, query);
+            } else if (!creditFlow.isLinked(userId)) {
+                response = TelegramCreditFlow.linkInstruction();
             } else {
-                response = aiAgent.chat(query, "telegram:" + userId);
+                response = "Send /credit to submit a credit request, or /help for instructions.";
             }
 
             SendMessage sendMessage = new SendMessage();

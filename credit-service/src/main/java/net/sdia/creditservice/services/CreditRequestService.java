@@ -2,6 +2,7 @@ package net.sdia.creditservice.services;
 
 import net.sdia.creditservice.entities.CreditRequest;
 import net.sdia.creditservice.entities.CreditRequestStatus;
+import net.sdia.creditservice.entities.CreditRequestChannel;
 import net.sdia.creditservice.repositories.CreditRequestRepository;
 import org.springframework.stereotype.Service;
 
@@ -23,14 +24,20 @@ public class CreditRequestService {
     }
 
     public CreditRequest createRequest(Long customerId, BigDecimal amount, Integer durationMonths) {
+        return createRequest(customerId, amount, durationMonths, CreditRequestChannel.ANGULAR);
+    }
+
+    public CreditRequest createRequest(Long customerId, BigDecimal amount, Integer durationMonths, CreditRequestChannel channel) {
         if (customerId == null || customerId <= 0) throw new IllegalArgumentException("Invalid customer identity");
         if (amount == null || amount.signum() <= 0) throw new IllegalArgumentException("Amount must be greater than zero");
         if (durationMonths == null || durationMonths <= 0) throw new IllegalArgumentException("Duration must be greater than zero");
+        if (channel == null) throw new IllegalArgumentException("Request channel is required");
         CreditRequest request = new CreditRequest();
         request.setReference("CR-" + UUID.randomUUID());
         request.setCustomerId(customerId);
         request.setAmount(amount);
         request.setDurationMonths(durationMonths);
+        request.setChannel(channel);
         request.setStatus(CreditRequestStatus.PENDING);
         request.setSubmittedAt(Instant.now());
         return repository.save(request);

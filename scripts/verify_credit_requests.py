@@ -32,6 +32,35 @@ def token(username):
         return json.load(response)['access_token']
 
 
+def service_token():
+    data = urllib.parse.urlencode({
+        'grant_type': 'client_credentials', 'client_id': 'ebankbot-service',
+        'client_secret': 'local-demo-bot-secret'
+    }).encode()
+    with urllib.request.urlopen(urllib.request.Request(
+            'http://localhost:8080/realms/ebank/protocol/openid-connect/token', data=data), timeout=15) as response:
+        return json.load(response)['access_token']
+
+
+def mcp_call(token_value, payload, session_id=None):
+    headers = {
+        'Authorization': 'Bearer ' + token_value,
+        'Accept': 'application/json, text/event-stream',
+        'Content-Type': 'application/json'
+    }
+    if session_id:
+        headers['Mcp-Session-Id'] = session_id
+    request = urllib.request.Request('http://localhost:8059/mcp', data=json.dumps(payload).encode(), headers=headers)
+    with urllib.request.urlopen(request, timeout=15) as response:
+        body = response.read().decode()
+        session_id = response.headers.get('Mcp-Session-Id', session_id)
+        if not body:
+            return None, session_id
+        line = next((line[5:].strip() for line in body.splitlines()
+                     if line.startswith('data:') and line[5:].strip().startswith('{')), body.strip())
+        return json.loads(line), session_id
+
+
 if __name__ == '__main__':
     service_anonymous = request(SERVICE_BASE)[0]
     assert service_anonymous == 401, f'Anonymous service requests must be rejected, got {service_anonymous}'
@@ -44,6 +73,45 @@ if __name__ == '__main__':
     with urllib.request.urlopen(preflight, timeout=10) as response:
         assert response.headers.get('Access-Control-Allow-Origin') == 'http://localhost:4200'
     client1, client2, adviser = (token(user) for user in ('client1', 'client2', 'adviser'))
+    assert request(BASE + '/telegram-link', client1)[1] is False
+    status, link = request(BASE + '/telegram-link', client1, {})
+    assert status == 200 and isinstance(link, dict) and len(link.get('code', '')) == 12, (
+        'Telegram link response shape', status, sorted(link) if isinstance(link, dict) else type(link).__name__)
+    status, replacement_link = request(BASE + '/telegram-link', client1, {})
+    assert status == 200 and replacement_link['code'] != link['code']
+    link = replacement_link
+    assert request(BASE + '/telegram-link', adviser, {})[0] == 403
+    mcp_token = service_token()
+    assert request('http://localhost:8059/mcp')[0] == 401
+    init, session = mcp_call(mcp_token, {
+        'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
+        'params': {'protocolVersion': '2025-06-18', 'capabilities': {}, 'clientInfo': {'name': 'credit-check', 'version': '1'}}
+    })
+    assert 'result' in init, init
+    mcp_call(mcp_token, {'jsonrpc': '2.0', 'method': 'notifications/initialized'}, session)
+    tools, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}, session)
+    tool_names = {tool['name'] for tool in tools['result']['tools']}
+    assert {'linkTelegramAccount', 'isTelegramLinked', 'submitCreditRequest'} <= tool_names, tool_names
+    linked, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {
+        'name': 'linkTelegramAccount', 'arguments': {'code': link['code'], 'telegramUserId': 777000111}
+    }}, session)
+    assert not linked['result'].get('isError', False), linked
+    reused, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call', 'params': {
+        'name': 'linkTelegramAccount', 'arguments': {'code': link['code'], 'telegramUserId': 777000112}
+    }}, session)
+    assert reused['result'].get('isError', False), reused
+    linked_state, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 5, 'method': 'tools/call', 'params': {
+        'name': 'isTelegramLinked', 'arguments': {'telegramUserId': 777000111}
+    }}, session)
+    assert 'true' in json.dumps(linked_state).lower(), linked_state
+    submitted, session = mcp_call(mcp_token, {'jsonrpc': '2.0', 'id': 6, 'method': 'tools/call', 'params': {
+        'name': 'submitCreditRequest', 'arguments': {
+            'telegramUserId': 777000111, 'amount': 65000, 'durationMonths': 30
+        }
+    }}, session)
+    assert not submitted['result'].get('isError', False), submitted
+    telegram_text = json.dumps(submitted['result'])
+    assert 'CR-' in telegram_text and 'PENDING' in telegram_text, submitted
     status, created = request(BASE, client1, {'amount': 120000, 'durationMonths': 48})
     assert status == 201, ('Create request', status)
     assert created['reference'].startswith('CR-') and created['status'] == 'PENDING'
@@ -51,6 +119,7 @@ if __name__ == '__main__':
 
     status, client_requests = request(BASE, client1)
     assert status == 200 and any(item['reference'] == created['reference'] for item in client_requests)
+    assert any(item['channel'] == 'TELEGRAM' and item['amount'] == 65000 for item in client_requests)
     status, other_client_requests = request(BASE, client2)
     assert status == 200 and all(item['reference'] != created['reference'] for item in other_client_requests)
     status, adviser_requests = request(BASE, adviser)
@@ -73,4 +142,4 @@ if __name__ == '__main__':
         'pending': 0, 'accepted': 0, 'rejected': 0, 'averageDecisionHours': 0
     }
     assert request(BASE + '/dashboard?from=2026-01-02&to=2026-01-01', adviser)[0] == 400
-    print('PASS: client submission, own-request filtering, adviser decisions, date-filtered dashboard and role denial')
+    print('PASS: Angular and Telegram/MCP submission, one-time linking, role checks and adviser dashboard')

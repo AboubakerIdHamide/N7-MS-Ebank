@@ -3,6 +3,7 @@ package net.sdia.creditservice.web;
 import net.sdia.creditservice.entities.CreditRequest;
 import net.sdia.creditservice.entities.CreditRequestStatus;
 import net.sdia.creditservice.services.CreditRequestService;
+import net.sdia.creditservice.services.TelegramLinkService;
 import org.springframework.http.HttpStatus;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.AccessDeniedException;
@@ -21,9 +22,23 @@ import java.util.List;
 @RequestMapping("/credit-requests")
 public class CreditRequestRestController {
     private final CreditRequestService service;
+    private final TelegramLinkService telegramLinkService;
 
-    public CreditRequestRestController(CreditRequestService service) {
+    public CreditRequestRestController(CreditRequestService service, TelegramLinkService telegramLinkService) {
         this.service = service;
+        this.telegramLinkService = telegramLinkService;
+    }
+
+    @PostMapping("/telegram-link")
+    @PreAuthorize("hasAuthority('CLIENT')")
+    public TelegramLinkService.LinkCode createTelegramLink(@AuthenticationPrincipal Jwt jwt) {
+        return telegramLinkService.createCode(customerId(jwt));
+    }
+
+    @GetMapping("/telegram-link")
+    @PreAuthorize("hasAuthority('CLIENT')")
+    public boolean telegramLinked(@AuthenticationPrincipal Jwt jwt) {
+        return telegramLinkService.isCustomerLinked(customerId(jwt));
     }
 
     @GetMapping

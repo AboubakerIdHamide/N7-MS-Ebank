@@ -16,6 +16,14 @@ export class CreditRequestService {
     return this.http.post<CreditRequest>(this.endpoint, { amount, durationMonths });
   }
 
+  isTelegramLinked(): Observable<boolean> {
+    return this.http.get<boolean>(`${this.endpoint}/telegram-link`);
+  }
+
+  createTelegramLink(): Observable<{ code: string; expiresAt: string }> {
+    return this.http.post<{ code: string; expiresAt: string }>(`${this.endpoint}/telegram-link`, {});
+  }
+
   getDashboard(from?: string, to?: string): Observable<CreditDashboard> {
     const params: Record<string, string> = {};
     if (from) params['from'] = from;

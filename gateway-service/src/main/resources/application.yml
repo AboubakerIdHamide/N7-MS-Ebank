@@ -8,6 +8,13 @@ spring:
     gateway:
       server:
         webflux:
+          routes:
+            - id: credit-service-route
+              uri: lb://credit-service
+              predicates:
+                - Path=/credit-service/**
+              filters:
+                - StripPrefix=1
           discovery:
             locator:
               enabled: true

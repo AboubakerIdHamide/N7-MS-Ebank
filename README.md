@@ -50,8 +50,8 @@ These are local demonstration identities and credentials, defined in
 [keycloak/ebank-realm.json](keycloak/ebank-realm.json). The browser uses public
 client `ebank-angular` with authorization code + PKCE. Its token stays in memory.
 Logout returns to the login page. A client opening `/bot` gets the forbidden page.
-The adviser-only chatbot currently exposes the course's broad banking tools;
-client credit tools and authenticated Telegram identity linking belong to step 3.
+The adviser-only Angular chatbot exposes the course banking tools. Clients use
+the separate Credit requests screen to submit and track their own requests.
 
 ## Groq chatbot and Telegram
 
@@ -67,7 +67,6 @@ GROQ_MODEL=openai/gpt-oss-20b
 TELEGRAM_BOT_TOKEN=your_token
 TELEGRAM_BOT_USERNAME=your_username_without_at
 TELEGRAM_ENABLED=true
-TELEGRAM_ALLOWED_USER_ID=0
 ```
 
 Groq provides an OpenAI-compatible endpoint, so the existing Spring AI OpenAI
@@ -87,16 +86,17 @@ accounts”. The model selects MCP tools, which Spring AI executes against the
 local services; only prompts and returned tool data go to Groq. Use fictional data.
 
 Telegram is optional (`TELEGRAM_ENABLED=false` by default). With it enabled,
-send `/start` in a private chat to your bot. Its restricted-access reply contains
-your numeric Telegram user ID. Put that value in `TELEGRAM_ALLOWED_USER_ID` and
-restart only `ebankbot`. Now try “List the customers”. Group chats and other user
-IDs cannot invoke banking tools. This allowlist is for the step 1 demo, not the
-final authenticated client-account association required for credit submission.
+sign in as a client in Angular, open `/credits`, and generate a Telegram link
+code. In a private chat, send `/link CODE`; the code expires after 10 minutes
+and can be used once. Then send `/credit`, enter the amount and duration, and
+send `CONFIRM` after reviewing the summary. `CANCEL` or an interrupted draft
+does not create a request. Only the linked private Telegram user can use this
+flow. The bot uses MCP tools protected by the `MCP_SERVICE` role; it does not
+expose the adviser banking tools to linked clients.
 Discord stays disabled by default; its optional `discord` profile also requires
 explicitly enabling its auto-configurations, a token and a private-user allowlist.
 
-Chat memory is separate for each authenticated web subject and each Telegram or
-Discord user. MCP calls use the dedicated `ebankbot-service` OAuth client,
+Chat memory is separate for each authenticated web subject. MCP calls use the dedicated `ebankbot-service` OAuth client,
 `MCP_SERVICE` role and automatic service-token renewal. The fixture secret
 `local-demo-bot-secret` can be overridden with `MCP_CLIENT_SECRET`.
 
@@ -117,8 +117,9 @@ only) to get real signed tokens. It verifies:
 - Advisers can list all accounts and customers.
 - Feign forwards the user token when loading customer details.
 - Gateway forwards authenticated requests and allows Angular's CORS preflight.
-- MCP rejects clients/anonymous callers; the service account can initialize both
-  MCP servers and discover their three tools.
+- Credit API verifies client ownership, adviser decisions and dashboard filters.
+- Credit MCP rejects anonymous callers; the service account links Telegram and
+  submits a confirmed credit request for the linked client.
 
 To check manually: log in as client1, confirm two rows and no Bot link, try `/bot`,
 log out, then log in as adviser and confirm six rows and the Bot link. Creating

@@ -15,6 +15,25 @@
 
   <section class="card mb-4">
     <div class="card-body">
+      <h2 class="h5">Link Telegram</h2>
+      @if (telegramLinked) {
+        <p class="mb-2">Your Telegram account is linked to this E-Bank client.</p>
+        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="refreshTelegramLinkStatus()">Refresh link status</button>
+      } @else {
+        <p class="text-secondary">Generate a one-time code here, then send <code>/link CODE</code> to the bot in a private chat. The code expires in 10 minutes.</p>
+        @if (telegramLink) {
+          <p class="mb-2">Link code: <code class="fs-5 user-select-all">{{ telegramLink.code }}</code></p>
+          <p class="small text-secondary">Expires {{ telegramLink.expiresAt | date:'medium' }}. After linking in Telegram, refresh this status.</p>
+        }
+        <button class="btn btn-outline-primary btn-sm" type="button" [disabled]="creatingTelegramLink" (click)="createTelegramLink()">
+          {{ creatingTelegramLink ? 'Generating…' : 'Generate link code' }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="card mb-4">
+    <div class="card-body">
       <h2 class="h5">New request</h2>
       @if (!reviewing) {
         <form #requestForm="ngForm" (ngSubmit)="reviewRequest()" class="row g-3 align-items-end">

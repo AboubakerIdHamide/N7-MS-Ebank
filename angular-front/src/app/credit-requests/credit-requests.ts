@@ -21,10 +21,31 @@ export class CreditRequests implements OnInit {
   submitting = false;
   requests: CreditRequest[] = [];
   submittedReference = '';
+  telegramLinked = false;
+  telegramLink: { code: string; expiresAt: string } | null = null;
+  creatingTelegramLink = false;
   errorMessage = '';
 
   ngOnInit(): void {
     this.loadRequests();
+    this.refreshTelegramLinkStatus();
+  }
+
+  refreshTelegramLinkStatus(): void {
+    this.creditRequests.isTelegramLinked().subscribe({
+      next: linked => this.telegramLinked = linked,
+      error: () => this.errorMessage = 'Could not check Telegram link status.'
+    });
+  }
+
+  createTelegramLink(): void {
+    this.creatingTelegramLink = true;
+    this.creditRequests.createTelegramLink().pipe(
+      finalize(() => this.creatingTelegramLink = false)
+    ).subscribe({
+      next: link => this.telegramLink = link,
+      error: () => this.errorMessage = 'Could not create a Telegram link code.'
+    });
   }
 
   reviewRequest(): void {

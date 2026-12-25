@@ -22,6 +22,8 @@ public class CreditRequest {
     private BigDecimal amount;
     private Integer durationMonths;
     @Enumerated(EnumType.STRING)
+    private CreditRequestChannel channel;
+    @Enumerated(EnumType.STRING)
     private CreditRequestStatus status;
     private String decisionReason;
     private Instant submittedAt;
@@ -37,6 +39,8 @@ public class CreditRequest {
     public void setAmount(BigDecimal amount) { this.amount = amount; }
     public Integer getDurationMonths() { return durationMonths; }
     public void setDurationMonths(Integer durationMonths) { this.durationMonths = durationMonths; }
+    public CreditRequestChannel getChannel() { return channel; }
+    public void setChannel(CreditRequestChannel channel) { this.channel = channel; }
     public CreditRequestStatus getStatus() { return status; }
     public void setStatus(CreditRequestStatus status) { this.status = status; }
     public String getDecisionReason() { return decisionReason; }
