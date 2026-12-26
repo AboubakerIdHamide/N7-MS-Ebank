@@ -113,9 +113,23 @@ body,
   margin-bottom: 24px !important;
 }
 
-.pf-v5-c-form-control,
+.pf-v5-c-form-control {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.pf-v5-c-form-control::after {
+  display: none !important;
+}
+
 input[type='text'],
 input[type='password'] {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 48px !important;
   padding: 0 14px !important;
   color: #263c30 !important;
@@ -126,14 +140,12 @@ input[type='password'] {
   transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
 }
 
-.pf-v5-c-form-control:hover,
 input[type='text']:hover,
 input[type='password']:hover {
   border-color: #b7c9b3 !important;
   background: #fff !important;
 }
 
-.pf-v5-c-form-control:focus,
 input[type='text']:focus,
 input[type='password']:focus {
   border-color: #719e62 !important;
