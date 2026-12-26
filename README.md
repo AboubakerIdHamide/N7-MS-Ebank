@@ -1,9 +1,15 @@
 # E-Bank microservices
 
-For a short recorded walkthrough, see [DEMO_README.md](DEMO_README.md).
+See the [project report](demos/E-Bank-Project-Report.pdf) and [recorded walkthrough](demos/Screencast%20from%202026-12-26%2013-24-36.mp4).
 
 Spring Boot 3.5 / Java 21, Eureka, Gateway, OpenFeign, JPA/H2, Spring AI/MCP,
 Angular 21, Keycloak and Groq. This extends the existing course project.
+
+## Demo screenshots
+
+| Client credit request | Adviser credit dashboard | MCP analytics |
+| --- | --- | --- |
+| ![Angular credit request form](demos/screenshots/01-angular-credit-request.jpg) | ![Adviser credit review dashboard](demos/screenshots/03-adviser-review-dashboard.jpg) | ![Credit request analytics in the bank assistant](demos/screenshots/04-mcp-analytics.jpg) |
 
 ## Run the whole project with Docker Compose
 
@@ -142,20 +148,33 @@ It also checks notification ownership and adviser access denial.
 ## Architecture
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#F4F7F2","primaryColor":"#FFFFFF","primaryTextColor":"#123D32","primaryBorderColor":"#C7F36A","lineColor":"#204C3D","secondaryColor":"#E8F1EA","tertiaryColor":"#DFF2B7","fontFamily":"Arial","fontSize":"18px"}}}%%
 flowchart LR
-  client[Client Angular] -->|OIDC login| kc[Keycloak]
-  client -->|Bearer token| gw[API Gateway]
-  adviser[Adviser Angular] -->|Bearer token| gw
-  telegram[Private Telegram chat] --> bot[Telegram bot]
-  bot -->|MCP with service token| credit[Credit service]
-  gw --> credit
-  gw --> notify[Notification service]
-  credit -->|JPA| cdb[(Credit H2 database)]
-  credit -->|keyed credit events| kafka[(Kafka: credit-events)]
-  kafka -->|decision events| notify
-  notify -->|JPA| ndb[(Notification H2 database)]
-  client -->|own notifications| gw
+  client["Client Angular"] -->|"OIDC / PKCE"| keycloak["Keycloak<br/>JWT"]
+  adviser["Conseiller Angular"] -->|"OIDC / PKCE"| keycloak
+  client -->|"JWT / REST"| gateway["API Gateway"]
+  adviser -->|"JWT / REST"| gateway
+  gateway --> credit["Credit service<br/>Spring Boot + H2"]
+  telegram["Telegram privé"] --> bot["Bot E-Bank"]
+  bot -->|"OAuth2 service token / MCP"| tools["Outils MCP<br/>submit / status / analytics"]
+  tools --> credit
+  credit -->|"JPA"| creditdb[("H2 crédit")]
+  credit -->|"après sauvegarde<br/>clé = référence"| kafka[("Kafka<br/>credit-events")]
+  kafka -->|"REQUEST_DECIDED<br/>eventId unique"| notifications["Notification service"]
+  notifications -->|"enregistrement idempotent"| notifdb[("H2 notifications")]
+  gateway -->|"API notification client"| notifications
+  classDef actor fill:#FFFFFF,stroke:#C7F36A,color:#123D32,stroke-width:2px
+  classDef identity fill:#E8F1EA,stroke:#204C3D,color:#123D32,stroke-width:1.5px
+  classDef service fill:#123D32,stroke:#C7F36A,color:#FFFFFF,stroke-width:2px
+  classDef infra fill:#FFFFFF,stroke:#204C3D,color:#123D32,stroke-width:1.5px
+  class client,adviser,telegram actor
+  class keycloak,gateway identity
+  class bot,tools,credit,notifications service
+  class creditdb,kafka,notifdb infra
+  linkStyle default stroke:#204C3D,stroke-width:1.5px
 ```
+
+The same Mermaid diagram source is available in [demos/architecture.mmd](demos/architecture.mmd).
 
 The app mark is [northstar-mark.svg](angular-front/public/northstar-mark.svg).
 

@@ -1,0 +1,27 @@
+%%{init: {"theme":"base","themeVariables":{"background":"#F4F7F2","primaryColor":"#FFFFFF","primaryTextColor":"#123D32","primaryBorderColor":"#C7F36A","lineColor":"#204C3D","secondaryColor":"#E8F1EA","tertiaryColor":"#DFF2B7","fontFamily":"Arial","fontSize":"18px"}}}%%
+flowchart LR
+  client["Client Angular"] -->|"OIDC / PKCE"| keycloak["Keycloak<br/>JWT"]
+  adviser["Conseiller Angular"] -->|"OIDC / PKCE"| keycloak
+  client -->|"JWT / REST"| gateway["API Gateway"]
+  adviser -->|"JWT / REST"| gateway
+  gateway --> credit["Credit service<br/>Spring Boot + H2"]
+
+  telegram["Telegram privé"] --> bot["Bot E-Bank"]
+  bot -->|"OAuth2 service token / MCP"| tools["Outils MCP<br/>submit / status / analytics"]
+  tools --> credit
+
+  credit -->|"JPA"| creditdb[("H2 crédit")]
+  credit -->|"après sauvegarde<br/>clé = référence"| kafka[("Kafka<br/>credit-events")]
+  kafka -->|"REQUEST_DECIDED<br/>eventId unique"| notifications["Notification service"]
+  notifications -->|"enregistrement idempotent"| notifdb[("H2 notifications")]
+  gateway -->|"API notification client"| notifications
+
+  classDef actor fill:#FFFFFF,stroke:#C7F36A,color:#123D32,stroke-width:2px
+  classDef identity fill:#E8F1EA,stroke:#204C3D,color:#123D32,stroke-width:1.5px
+  classDef service fill:#123D32,stroke:#C7F36A,color:#FFFFFF,stroke-width:2px
+  classDef infra fill:#FFFFFF,stroke:#204C3D,color:#123D32,stroke-width:1.5px
+  class client,adviser,telegram actor
+  class keycloak,gateway identity
+  class bot,tools,credit,notifications service
+  class creditdb,kafka,notifdb infra
+  linkStyle default stroke:#204C3D,stroke-width:1.5px

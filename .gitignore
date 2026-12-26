@@ -41,4 +41,7 @@ angular-front/dist/
 # Local provider credentials
 .env.local
 
+# Classroom demo recording is submitted separately from GitHub
+demos/Screencast from 2026-12-26 13-24-36.mp4
+
 __pycache__/
