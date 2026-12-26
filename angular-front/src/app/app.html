@@ -13,7 +13,7 @@
       <a routerLink="/accounts" routerLinkActive="active"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
       @if (auth.hasRole('CLIENT')) {
         <a routerLink="/credits" routerLinkActive="active"><i class="bi bi-credit-card-2-front"></i><span>Credit requests</span></a>
-        <a routerLink="/notifications" routerLinkActive="active"><i class="bi bi-bell"></i><span>Notifications</span></a>
+        <a routerLink="/notifications" routerLinkActive="active" aria-label="Notifications"><i class="bi bi-bell"></i><span>Notifications</span>@if (unreadNotificationCount > 0) { <span class="notification-badge" role="status" aria-atomic="true" [attr.aria-label]="unreadNotificationCount + ' unread notifications'">{{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}</span> }</a>
       }
       @if (auth.hasRole('ADVISER')) {
         <a routerLink="/adviser/credit-requests" routerLinkActive="active"><i class="bi bi-clipboard2-check"></i><span>Credit review</span></a>

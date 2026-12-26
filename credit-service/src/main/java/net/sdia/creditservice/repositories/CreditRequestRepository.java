@@ -8,4 +8,5 @@ import java.util.List;
 public interface CreditRequestRepository extends JpaRepository<CreditRequest, Long> {
     List<CreditRequest> findByCustomerIdOrderBySubmittedAtDesc(Long customerId);
     List<CreditRequest> findAllByOrderBySubmittedAtDesc();
+    boolean existsByReference(String reference);
 }

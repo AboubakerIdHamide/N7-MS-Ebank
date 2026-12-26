@@ -59,6 +59,7 @@ services:
       EUREKA_URL: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_HOST: customer-service
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-false}
     restart: unless-stopped
 
   ebank-service:
@@ -76,6 +77,7 @@ services:
       EUREKA_URL: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_HOST: ebank-service
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-false}
     restart: unless-stopped
 
   credit-service:
@@ -94,6 +96,7 @@ services:
       EUREKA_INSTANCE_HOST: credit-service
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-false}
     restart: unless-stopped
 
   notification-service:

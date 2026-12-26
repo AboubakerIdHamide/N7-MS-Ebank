@@ -1,15 +1,21 @@
 package net.sdia.creditservice.services;
 
 import net.sdia.creditservice.entities.CreditRequestChannel;
+import net.sdia.creditservice.entities.CreditRequest;
 import org.springframework.stereotype.Component;
 import org.springaicommunity.mcp.annotation.McpTool;
 import org.springaicommunity.mcp.annotation.McpToolParam;
 
 import java.math.BigDecimal;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Component
 public class CreditRequestMcpTools {
+    private static final DateTimeFormatter REQUEST_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
+            .withZone(ZoneOffset.UTC);
     private final CreditRequestService creditRequests;
     private final TelegramLinkService telegramLinks;
 
@@ -48,10 +54,49 @@ public class CreditRequestMcpTools {
         Long customerId = telegramLinks.customerIdForTelegram(telegramUserId);
         var requests = creditRequests.getRequestsForCustomer(customerId);
         if (requests.isEmpty()) return "You have no credit requests yet.";
-        return requests.stream()
-                .map(request -> request.getReference() + " | " + request.getStatus() + " | " + request.getChannel() + " | "
-                        + request.getAmount() + " | " + request.getDurationMonths() + " months"
-                        + (request.getDecisionReason() == null ? "" : " | reason: " + request.getDecisionReason()))
-                .collect(Collectors.joining("\n"));
+        return "Your credit requests (" + requests.size() + "):\n\n" + requests.stream()
+                .map(this::formatRequest)
+                .collect(Collectors.joining("\n\n"));
+    }
+
+    @McpTool(description = "Summarize all credit requests with total, pending, approved, rejected counts, and total requested amount")
+    public String getCreditRequestSummary() {
+        var summary = creditRequests.analytics();
+        return "Credit request summary\n"
+                + "Total requests: " + summary.totalRequests() + "\n"
+                + "Pending: " + summary.pendingRequests() + "\n"
+                + "Approved: " + summary.approvedRequests() + "\n"
+                + "Rejected: " + summary.rejectedRequests() + "\n"
+                + "Total requested amount: " + money(summary.totalRequestedAmount());
+    }
+
+    @McpTool(description = "Count credit requests approved during the current UTC calendar month and total their approved amount")
+    public String getApprovedRequestsThisMonth() {
+        var summary = creditRequests.analytics();
+        return "Approved this month (UTC): " + summary.approvedThisMonth() + "\n"
+                + "Approved amount this month: " + money(summary.approvedAmountThisMonth());
+    }
+
+    private String formatRequest(CreditRequest request) {
+        String status = switch (request.getStatus()) {
+            case ACCEPTED -> "Approved";
+            case REJECTED -> "Declined";
+            case PENDING -> "Pending review";
+        };
+        String channel = request.getChannel() == null ? "Unknown" : request.getChannel().name().toLowerCase(Locale.ROOT);
+        String details = "• " + request.getReference() + "\n"
+                + "Status: " + status + "\n"
+                + "Amount: " + money(request.getAmount()) + "\n"
+                + "Term: " + request.getDurationMonths() + " months\n"
+                + "Channel: " + channel + "\n"
+                + "Submitted: " + REQUEST_DATE.format(request.getSubmittedAt());
+        if (request.getDecisionReason() != null && !request.getDecisionReason().isBlank()) {
+            details += "\nDecision: " + request.getDecisionReason();
+        }
+        return details;
+    }
+
+    private static String money(BigDecimal amount) {
+        return String.format(Locale.US, "%,.2f", amount);
     }
 }

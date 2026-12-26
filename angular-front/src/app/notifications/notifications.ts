@@ -15,10 +15,16 @@ export class Notifications implements OnInit {
   notifications: CreditNotification[] = [];
   loading = true;
   errorMessage = '';
+  markSeenErrorMessage = '';
 
   ngOnInit(): void {
     this.notificationService.getNotifications().pipe(finalize(() => this.loading = false)).subscribe({
-      next: notifications => this.notifications = notifications,
+      next: notifications => {
+        this.notifications = notifications;
+        this.notificationService.markAllSeen().subscribe({
+          error: () => this.markSeenErrorMessage = 'Could not mark these updates as seen.'
+        });
+      },
       error: () => this.errorMessage = 'Could not load notifications.'
     });
   }

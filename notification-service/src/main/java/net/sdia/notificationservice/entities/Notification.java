@@ -22,6 +22,8 @@ public class Notification {
     private String status;
     private String decisionReason;
     private Instant createdAt;
+    @Column(nullable = false)
+    private boolean seen;
 
     protected Notification() {}
 
@@ -42,4 +44,5 @@ public class Notification {
     public String getStatus() { return status; }
     public String getDecisionReason() { return decisionReason; }
     public Instant getCreatedAt() { return createdAt; }
+    public boolean isSeen() { return seen; }
 }

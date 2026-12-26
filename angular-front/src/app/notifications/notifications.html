@@ -1,6 +1,7 @@
 <section class="notifications-page">
   <header class="page-heading"><div><span class="eyebrow">UPDATES</span><h1>Your notifications</h1><p>Every adviser decision, collected in one place.</p></div><span class="notification-total"><i class="bi bi-bell"></i> {{ notifications.length }} updates</span></header>
   @if (errorMessage) { <div class="notice notice-error"><i class="bi bi-exclamation-circle"></i><span>{{ errorMessage }}</span></div> }
+  @if (markSeenErrorMessage) { <div class="notice notice-error"><i class="bi bi-exclamation-circle"></i><span>{{ markSeenErrorMessage }}</span></div> }
   @else if (loading) { <div class="surface notifications-loading"><span></span> Loading your updates…</div> }
   @else if (notifications.length === 0) { <div class="surface empty-state"><span class="empty-icon"><i class="bi bi-bell-slash"></i></span><strong>You’re all caught up</strong><p>When an adviser decides one of your credit requests, you’ll see the update here.</p></div> }
   @else { <section class="notification-feed" aria-label="Credit decision notifications">

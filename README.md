@@ -27,6 +27,19 @@ services are up. Stop the stack and preserve its demo data with
 Do not use `docker compose down -v` unless you intend to erase Keycloak and
 Kafka data.
 
+### Optional expanded demo data
+
+The extra demo clients, accounts, and credit requests are opt-in. The default
+Compose launch does not add them. Enable the expanded local dataset with:
+
+```bash
+DEMO_SEED_ENABLED=true docker compose up --build -d
+```
+
+This adds Amina, Rachid, and Nadia with pending and decided credit requests.
+Decisions are published through Kafka so the linked demo client also gets
+unread notifications. Disable the variable for normal runs or GitHub clones.
+
 | Login | Password | Demo identity and role | Account screen |
 | --- | --- | --- | --- |
 | `client1` | `demo123!` | Yasser El Amrani, CLIENT | ACC-1001 and ACC-1002 |
@@ -81,7 +94,12 @@ does not create a request. Only the linked private Telegram user can use this
 flow. The bot uses MCP tools protected by the `MCP_SERVICE` role; it does not
 expose the adviser banking tools to linked clients.
 Send `/status` in the private chat to list your own request references, current
-statuses, channels, and decision reasons. This is the selected project extension.
+statuses, amounts, terms, submission dates, channels, and decision reasons in a
+readable multi-line reply. The adviser-only MCP assistant can report the total
+request count and status breakdown, plus approved request count and amount for
+the current UTC month. Client decision notifications show an unread count in
+the navigation; opening Notifications marks the listed updates as seen.
+This is the selected project extension.
 Discord stays disabled by default; its optional `discord` profile also requires
 explicitly enabling its auto-configurations, a token and a private-user allowlist.
 

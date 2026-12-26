@@ -6,4 +6,5 @@ export interface CreditNotification {
   status: 'ACCEPTED' | 'REJECTED';
   decisionReason: string;
   createdAt: string;
+  seen: boolean;
 }

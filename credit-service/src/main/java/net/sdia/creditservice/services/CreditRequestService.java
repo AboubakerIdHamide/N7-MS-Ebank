@@ -57,6 +57,31 @@ public class CreditRequestService {
         return repository.findAllByOrderBySubmittedAtDesc();
     }
 
+    public CreditRequestAnalytics analytics() {
+        var requests = getAllRequests();
+        Instant monthStart = LocalDate.now(ZoneOffset.UTC).withDayOfMonth(1)
+                .atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant nextMonth = monthStart.atZone(ZoneOffset.UTC).plusMonths(1).toInstant();
+        var approvedThisMonth = requests.stream()
+                .filter(request -> request.getStatus() == CreditRequestStatus.ACCEPTED)
+                .filter(request -> request.getDecidedAt() != null
+                        && !request.getDecidedAt().isBefore(monthStart)
+                        && request.getDecidedAt().isBefore(nextMonth))
+                .toList();
+        return new CreditRequestAnalytics(
+                requests.size(),
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.PENDING).count(),
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.ACCEPTED).count(),
+                requests.stream().filter(request -> request.getStatus() == CreditRequestStatus.REJECTED).count(),
+                approvedThisMonth.size(),
+                sumAmounts(requests),
+                sumAmounts(approvedThisMonth));
+    }
+
+    private static java.math.BigDecimal sumAmounts(List<CreditRequest> requests) {
+        return requests.stream().map(CreditRequest::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public CreditDashboard dashboard(LocalDate from, LocalDate to) {
         var requests = repository.findAllByOrderBySubmittedAtDesc().stream()
                 .filter(request -> from == null || !request.getSubmittedAt().isBefore(from.atStartOfDay(ZoneOffset.UTC).toInstant()))

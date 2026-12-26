@@ -5,6 +5,7 @@ import net.sdia.notificationservice.events.CreditEvent;
 import net.sdia.notificationservice.repositories.NotificationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -26,5 +27,14 @@ public class NotificationService {
 
     public List<Notification> getForCustomer(Long customerId) {
         return repository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+    }
+
+    public long getUnreadCount(Long customerId) {
+        return repository.countByCustomerIdAndSeenFalse(customerId);
+    }
+
+    @Transactional
+    public void markAllSeen(Long customerId) {
+        repository.markAllSeenByCustomerId(customerId);
     }
 }
