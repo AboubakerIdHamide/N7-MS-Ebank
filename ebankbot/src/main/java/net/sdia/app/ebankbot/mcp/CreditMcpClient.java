@@ -22,7 +22,8 @@ public class CreditMcpClient {
     }
 
     public boolean isLinked(Long telegramUserId) {
-        return "LINKED".equalsIgnoreCase(call("isTelegramLinked", Map.of("telegramUserId", telegramUserId)));
+        String result = call("isTelegramLinked", Map.of("telegramUserId", telegramUserId));
+        return Boolean.parseBoolean(result) || "LINKED".equalsIgnoreCase(result);
     }
 
     public String submitCreditRequest(Long telegramUserId, BigDecimal amount, Integer durationMonths) {
