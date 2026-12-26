@@ -3,8 +3,20 @@
   <div class="assistant-layout">
     <section class="assistant-intro"><span class="assistant-spark"><i class="bi bi-stars"></i></span><span class="eyebrow">EBANK AI</span><h2>Your banking<br>co-pilot.</h2><p>Explore demo account data with natural language. Replies use the secured E‑Bank MCP services.</p><div class="assistant-example"><i class="bi bi-chat-left-text"></i><span>“Show me the customer accounts.”</span></div></section>
     <section class="assistant-chat surface"><div class="assistant-chat-head"><span class="assistant-avatar"><i class="bi bi-stars"></i></span><span><strong>E‑Bank assistant</strong><small>Ready to help with demo data</small></span><i class="bi bi-three-dots"></i></div>
-      <div class="assistant-chat-body">@if (responses; as answer) { <div class="assistant-answer"><span class="assistant-avatar assistant-avatar-small"><i class="bi bi-stars"></i></span><div><span class="assistant-name">E‑Bank assistant</span><markdown [data]="answer | async"></markdown></div></div> } @else { <div class="assistant-empty"><span class="empty-icon"><i class="bi bi-chat-square-dots"></i></span><strong>Start with a question</strong><p>Try asking about customers, accounts, or balances.</p></div> }</div>
-      <form class="assistant-composer" (ngSubmit)="askAgent()"><input name="query" [(ngModel)]="query" placeholder="Ask about bank demo data…" aria-label="Question for the bank assistant"><button class="button button-icon" type="submit" aria-label="Send question" [disabled]="!query.trim()"><i class="bi bi-arrow-up"></i></button></form><p class="assistant-disclaimer">Assistant can make mistakes. Verify important account details.</p>
+      <div #chatBody class="assistant-chat-body" role="log" aria-live="polite" aria-relevant="additions text">
+        @if (messages.length === 0) {
+          <div class="assistant-empty"><span class="empty-icon"><i class="bi bi-chat-square-dots"></i></span><strong>Start with a question</strong><p>Try asking about customers, accounts, or balances.</p></div>
+        } @else {
+          @for (message of messages; track message.id) {
+            @if (message.role === 'user') {
+              <div class="assistant-user-message"><span>You</span><p>{{ message.text }}</p></div>
+            } @else {
+              <div class="assistant-answer" [class.assistant-answer-error]="message.error"><span class="assistant-avatar assistant-avatar-small"><i class="bi bi-stars"></i></span><div><span class="assistant-name">E‑Bank assistant</span>@if (message.pending) { <p class="assistant-thinking">Checking the bank data…</p> } @else { <markdown [data]="message.text"></markdown> }</div></div>
+            }
+          }
+        }
+      </div>
+      <form class="assistant-composer" (ngSubmit)="askAgent()"><input name="query" [(ngModel)]="query" placeholder="Ask about bank demo data…" aria-label="Question for the bank assistant" [disabled]="isLoading"><button class="button button-icon" type="submit" aria-label="Send question" [disabled]="!query.trim() || isLoading"><i class="bi bi-arrow-up"></i></button></form><p class="assistant-disclaimer">Assistant can make mistakes. Verify important account details.</p>
     </section>
   </div>
 </section>
